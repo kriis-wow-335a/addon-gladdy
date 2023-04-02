@@ -5,7 +5,7 @@
 ---
 
 ## [Latest-Release Download Here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/archive/main/gladdy-3.3.5-main.zip)
-## !!REQUIREMENTS: ClassicAPI, You can download [here](https://gitlab.com/Tsoukie/classicapi).
+### !!REQUIREMENTS: ClassicAPI, You can download [here](https://gitlab.com/Tsoukie/classicapi).
 
 ### Origin
 
