@@ -1,4 +1,4 @@
-# Gladdy - Classic
+# Gladdy - 3.3.5 - Tsoukie Edit
 
 ### The most powerful arena addon for WoW WotLK 3.3.5
 
@@ -31,8 +31,6 @@ The goal is to make Gladdy highly configurable in it's appearance. Everything ca
 - **Racial** (show arena racial cooldowns)
 - **Range Check** (checks the range to a unit by a configurable spell)
 - **Shadowsight Timer** (shows a little movable frame with time left until Shadow Eyes spawn)
-- **TotemPlates** (show totem icons instead of normal nameplates, compatible with **Plater, NeatPlates, KUI, ThreatPlates, ElvUI, TukUI**)
-- **TotemPulse** (shows pulse on TotemPlate icon or beneath nameplate)
 - **Trinket** (tracks trinket usage)
 - **VersionCheck** (checks if you use an older version that your teammate)
 - **XiconProfiles** (predefined profiles to start your configuration from)
@@ -47,9 +45,10 @@ The goal is to make Gladdy highly configurable in it's appearance. Everything ca
 
 ## Screenshots
 
-<img src="https://raw.githubusercontent.com/XiconQoo/Gladdy/readme-media/sample1.jpg" width="120">
+<img src="https://raw.githubusercontent.com/XiconQoo/Gladdy/readme-media/sample1.jpg">
 <img src="https://raw.githubusercontent.com/XiconQoo/Gladdy/readme-media/sample2.jpg" align="right" width="48.5%">
-<img src="https://raw.githubusercontent.com/XiconQoo/Gladdy/readme-media/sample3.jpg" width="48%">
+<img src="https://raw.githubusercontent.com/XiconQoo/Gladdy/readme-media/sample3.png" width="48.5%">
+
 
 ## Contributors
 
