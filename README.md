@@ -47,9 +47,9 @@ The goal is to make Gladdy highly configurable in it's appearance. Everything ca
 
 ## Screenshots
 
-![image](https://raw.githubusercontent.com/XiconQoo/Gladdy/readme-media/sample1.jpg)
-![image](https://raw.githubusercontent.com/XiconQoo/Gladdy/readme-media/sample2.jpg){align=right width=48.5%}
-![image](https://raw.githubusercontent.com/XiconQoo/Gladdy/readme-media/sample3.jpg){width=48.5%}
+<img src="https://raw.githubusercontent.com/XiconQoo/Gladdy/readme-media/sample1.jpg" width="120">
+<img src="https://raw.githubusercontent.com/XiconQoo/Gladdy/readme-media/sample2.jpg" align="right" width="48.5%">
+<img src="https://raw.githubusercontent.com/XiconQoo/Gladdy/readme-media/sample3.jpg" width="48%">
 
 ## Contributors
 
