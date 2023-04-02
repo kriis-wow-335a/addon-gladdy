@@ -52,7 +52,7 @@ The goal is to make Gladdy highly configurable in it's appearance. Everything ca
 
 ## Contributors
 
-- [Tsoukie](https://gitlab.com/Tsoukie)
+- Nobody, sadge.
 
 Thank you!
 
