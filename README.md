@@ -4,16 +4,12 @@
 
 ---
 
-## [Latest-Release Download Here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/archive/main/gladdy-3.3.5-main.zip)
-### !!REQUIREMENTS: ClassicAPI, You can download [here](https://gitlab.com/Tsoukie/classicapi).
+### [Latest-Release Download Here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/archive/main/gladdy-3.3.5-main.zip)
+# ClassicAPI is REQUIRED! You can download and install [here](https://gitlab.com/Tsoukie/classicapi).
 
 ### Origin
 
 Based on https://github.com/miraage/gladdy
-
-### Motivation for this edit
-
-The goal is to make Gladdy highly configurable in it's appearance. Everything can be arranged left or right independently. Also I gave Gladdy a new look with black borders. A lot can be configured.
 
 ### Modules:
 - **Announcement** (drink, trinket usage, spec detection ...)
