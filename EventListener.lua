@@ -166,10 +166,6 @@ function EventListener:COMBAT_LOG_EVENT_UNFILTERED(...)
 			self:DetectSpec(srcUnit, Gladdy.specSpells[spellName])
 		end
 		if (eventType == "SPELL_CAST_SUCCESS" or eventType == "SPELL_MISSED") then
-			if ( eventType == "SPELL_CAST_SUCCESS" and Gladdy:StealthAbility()[spellName] ) then
-				EventListener:ARENA_OPPONENT_UPDATE(srcUnit, "unseen") -- Hack for 3.3.5
-			end
-
 			-- cooldown tracker
 			if Gladdy.db.cooldown and Cooldowns.cooldownSpellIds[spellName] then
 				local unitClass
@@ -203,6 +199,17 @@ function EventListener:COMBAT_LOG_EVENT_UNFILTERED(...)
 			if unit then
 				--Gladdy:Debug("INFO", "EL:CL:SPELL_AURA_REMOVED (srcUnit)", "Cooldowns:AURA_FADE", unit, spellId)
 				Cooldowns:AURA_FADE(unit, spellId)
+			end
+		end
+
+		-- 3.3.5 stealth detect
+		if ( eventType == "SPELL_AURA_APPLIED" or eventType == "SPELL_AURA_REMOVED" ) then
+			if ( Gladdy:StealthAbility()[spellName] ) then
+				if ( eventType == "SPELL_AURA_REMOVED" and Gladdy.buttons[srcUnit].stealthed ~= false ) then
+					EventListener:ARENA_OPPONENT_UPDATE(srcUnit, "seen")
+				else
+					EventListener:ARENA_OPPONENT_UPDATE(srcUnit, "unseen")
+				end
 			end
 		end
 	end
@@ -239,7 +246,7 @@ function EventListener:ARENA_OPPONENT_UPDATE(unit, updateReason)
 			end
 		elseif updateReason == "destroyed" then
 			if ( button and button.stealthed ) then
-				button.stealthed = false
+				button.stealthed = nil
 			else
 				-- LEAVE
 				if button then
