@@ -3,7 +3,7 @@ local tbl_sort = table.sort
 local C_Timer = C_Timer
 local GetTime = GetTime
 local CreateFrame = CreateFrame
-local GetSpellInfo = GetSpellInfo
+local GetSpellInfo = C_GetSpellInfo or GetSpellInfo
 local AURA_TYPE_BUFF = AURA_TYPE_BUFF
 
 local Gladdy = LibStub("Gladdy")

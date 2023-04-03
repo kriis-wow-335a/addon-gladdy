@@ -107,13 +107,13 @@ function Gladdy:SpotEnemy(unit, auraScan)
     end
 end
 
-function EventListener:COMBAT_LOG_EVENT_UNFILTERED(self, ...)
+function EventListener:COMBAT_LOG_EVENT_UNFILTERED(...)
     -- timestamp,eventType,hideCaster,sourceGUID,sourceName,sourceFlags,sourceRaidFlags,destGUID,destName,destFlags,destRaidFlags,spellId,spellName,spellSchool
     local _,eventType,_,sourceGUID,_,_,_,destGUID,_,_,_,spellID,spellName,spellSchool,extraSpellId,extraSpellName,extraSpellSchool = CombatLogGetCurrentEventInfo()
 
     -- 3.3.5 Compat
     if ( not eventType ) then
-    	_, eventType, sourceGUID, _, _, destGUID, _, _, spellID, spellName, spellSchool, extraSpellId, extraSpellName, extraSpellSchool = ...;
+    	_, eventType, sourceGUID, _, _, destGUID, _, _, spellID, spellName, spellSchool, extraSpellId, extraSpellName, extraSpellSchool = ...
     end
 
     local srcUnit = Gladdy.guids[sourceGUID] -- can be a PET
@@ -166,6 +166,10 @@ function EventListener:COMBAT_LOG_EVENT_UNFILTERED(self, ...)
             self:DetectSpec(srcUnit, Gladdy.specSpells[spellName])
         end
         if (eventType == "SPELL_CAST_SUCCESS" or eventType == "SPELL_MISSED") then
+        	if ( eventType == "SPELL_CAST_SUCCESS" and (spellName == "Vanish" or spellName == "Feign Death" or spellName == "Stealth" or spellName == "Prowl" or spellName == "Shadowmeld" or spellName == "Invisibility") ) then
+        		EventListener:ARENA_OPPONENT_UPDATE(srcUnit, "unseen") -- Hack for 3.3.5 - TODO: make these spellids for locale to work
+        	end
+
             -- cooldown tracker
             if Gladdy.db.cooldown and Cooldowns.cooldownSpellIds[spellName] then
                 local unitClass
@@ -233,7 +237,7 @@ function EventListener:ARENA_OPPONENT_UPDATE(unit, updateReason)
             if pet then
                 Gladdy:SendMessage("PET_STEALTH", unit)
             end
-        elseif updateReason == "destroyed" then
+        elseif updateReason == "destroyed" and not button.stealthed then
             -- LEAVE
             if button then
                 Gladdy:SendMessage("UNIT_DESTROYED", unit)
