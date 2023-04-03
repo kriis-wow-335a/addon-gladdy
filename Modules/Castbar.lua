@@ -3,8 +3,8 @@ local select = select
 
 local CreateFrame = CreateFrame
 local GetSpellInfo = GetSpellInfo
-local UnitChannelInfo = UnitChannelInfo
-local UnitCastingInfo = UnitCastingInfo
+local UnitChannelInfo = C_UnitChannelInfo
+local UnitCastingInfo = C_UnitCastingInfo
 local GetTime = GetTime
 local CASTING_BAR_ALPHA_STEP = CASTING_BAR_ALPHA_STEP
 local BackdropTemplateMixin = BackdropTemplateMixin
@@ -412,7 +412,6 @@ Castbar.CastEventsFunc["UNIT_SPELLCAST_DELAYED"] = function(castBar, event, ...)
 end
 Castbar.CastEventsFunc["UNIT_SPELLCAST_CHANNEL_START"] = function(castBar, event, ...)
     local name, text, texture, startTime, endTime, isTradeSkill, notInterruptible, spellId = UnitChannelInfo(castBar.unit)
-
     if ( not name or (not castBar.showTradeSkills and isTradeSkill)) then
         castBar:SetAlpha(0)
         return
@@ -450,7 +449,6 @@ function Castbar.OnEvent(self, event, ...)
 end
 
 function Castbar:CAST_START(unit, spell, icon, value, maxValue, notInterruptible, test)
-	print("Castbar:CAST_START", unit, spell, icon, value, maxValue, notInterruptible, test)
     local castBar = self.frames[unit]
     if (not castBar) then
         return

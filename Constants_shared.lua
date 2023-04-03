@@ -41,7 +41,7 @@ local arenaTimer = {
         [60] = "One minute until the Arena battle begins!",
         [30] = "Thirty seconds until the Arena battle begins!",
         [15] = "Fifteen seconds until the Arena battle begins!",
-        [0] = "The Arena battle has begun!",
+        [0] = "The Arena battle has begun!", -- This isn't CHAT_MSG_BG_SYSTEM_NEUTRAL on 3.3.5...
     },
     ["esES"] = {
         [60] = "¡Un minuto hasta que dé comienzo la batalla en arena!",

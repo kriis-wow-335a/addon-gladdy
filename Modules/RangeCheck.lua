@@ -7,7 +7,7 @@ local CheckInteractDistance = CheckInteractDistance
 local C_Timer = C_Timer
 local UnitIsUnit = UnitIsUnit
 local UnitClass = UnitClass
-local GetSpellInfo = GetSpellInfo
+local GetSpellInfo = C_GetSpellInfo
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 local LOCALIZED_CLASS_NAMES_MALE = LOCALIZED_CLASS_NAMES_MALE
 local CLASS_ICON_TCOORDS = CLASS_ICON_TCOORDS
@@ -183,7 +183,7 @@ function RangeCheck.CheckRange(self)
 
     local spell = Gladdy.db.rangeCheckDefaultSpells[RangeCheck.playerClass].min
 
-    if (not UnitIsConnected(button.unit) or not UnitInPhase(button.unit)) then
+    if (not UnitIsConnected(button.unit) or UnitPhaseReason(button.unit)) then
         RangeCheck:SetRangeAlpha(button, false)
     elseif (spell) then
         RangeCheck:SetRangeAlpha(button, LSR.IsSpellInRange(spell, button.unit) == 1)
@@ -328,66 +328,47 @@ function RangeCheck:GetSpells()
         },
     }
     for i,class in ipairs(Gladdy.CLASSES) do
-        group[class] = {
-            type = "group",
-            name = LOCALIZED_CLASS_NAMES_MALE[class],
-            order = i + 1,
-            icon = "Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes",
-            iconCoords = CLASS_ICON_TCOORDS[class],
-            args = {
-                headerMin = {
-                    type = "header",
-                    name = GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].min) and format("|T%s:20|t %s - %d" .. L["yds"], select(3, GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].min)), select(1, GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].min)), select(6, GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].min)))
-                            or "nil",
-                    order = 1,
-                },
-                min = {
-                    type = "input",
-                    name = "Spell ID", --format("|T%s:20|t %s", select(3, GetSpellInfo(k)), select(1, GetSpellInfo(k)))
-                    order = 2,
-                    width = "full",
-                    pattern = "%d+",
-                    validate = function(_, value)
-                        LibStub("AceConfigRegistry-3.0"):NotifyChange("Gladdy")
-                        return type(tonumber(value)) == "number"
-                    end,
-                    --image = select(3, GetSpellInfo(defaultSpells()[class].min)),
-                    get = function(_)
-                        return tostring(Gladdy.db.rangeCheckDefaultSpells[class].min)
-                        end,
-                    set = function(_, value)
-                        Gladdy.db.rangeCheckDefaultSpells[class].min = tonumber(value)
-                        Gladdy.options.args["Range Check"].args.oorSpells.args[class].args.headerMin.name = GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].min) and format("|T%s:20|t %s - %d" .. L["yds"], select(3, GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].min)), select(1, GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].min)), select(6, GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].min)))
-                                or "nil"
-                    end
-                },
-                --[[headerMax = {
-                    type = "header",
-                    name = L["Max"],
-                    order = 3,
-                },
-                max = {
-                    type = "input",
-                    name = GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].max) and format("|T%s:20|t %s", select(3, GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].max)), select(1, GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].max)))
-                            or "nil",
-                    order = 4,
-                    width = "full",
-                    pattern = "%d+",
-                    validate = function(_, value)
-                        return type(tonumber(value)) == "number"
-                    end,
-                    --image = select(3, GetSpellInfo(defaultSpells()[class].max)),
-                    get = function(_)
-                        return tostring(Gladdy.db.rangeCheckDefaultSpells[class].max)
-                    end,
-                    set = function(_, value)
-                        Gladdy.db.rangeCheckDefaultSpells[class].max = tonumber(value)
-                        Gladdy.options.args["Range Check"].args.oorSpells.args[class].args.max.name = GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].max) and format("|T%s:20|t %s", select(3, GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].max)), select(1, GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].max)))
-                                or "nil"
-                    end
-                }--]]
-            }
-        }
+    	if ( class == select(2, UnitClass("player")) ) then
+    		local name, _, icon, _, _, maxRange = GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].min)
+
+	        group[class] = {
+	            type = "group",
+	            name = LOCALIZED_CLASS_NAMES_MALE[class],
+	            order = i + 1,
+	            icon = "Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes",
+	            iconCoords = CLASS_ICON_TCOORDS[class],
+	            args = {
+	                headerMin = {
+	                    type = "header",
+	                    name = name and format("|T%s:20|t %s - %d" .. L["yds"], icon, name, maxRange)
+	                            or "nil",
+	                    order = 1,
+	                },
+	                min = {
+	                    type = "input",
+	                    name = "Spell ID", --format("|T%s:20|t %s", select(3, GetSpellInfo(k)), select(1, GetSpellInfo(k)))
+	                    order = 2,
+	                    width = "full",
+	                    pattern = "%d+",
+	                    validate = function(_, value)
+	                        LibStub("AceConfigRegistry-3.0"):NotifyChange("Gladdy")
+	                        return type(tonumber(value)) == "number"
+	                    end,
+	                    --image = select(3, GetSpellInfo(defaultSpells()[class].min)),
+	                    get = function(_)
+	                        return tostring(Gladdy.db.rangeCheckDefaultSpells[class].min)
+	                        end,
+	                    set = function(_, value)
+	                        Gladdy.db.rangeCheckDefaultSpells[class].min = tonumber(value)
+
+	                        local name, _, icon, _, _, maxRange = GetSpellInfo(Gladdy.db.rangeCheckDefaultSpells[class].min)
+	                        Gladdy.options.args["Range Check"].args.oorSpells.args[class].args.headerMin.name = name and format("|T%s:20|t %s - %d" .. L["yds"], icon, name, maxRange)
+	                                or "nil"
+	                    end
+	                },
+	            }
+	        }
+    	end
     end
     return group
 end

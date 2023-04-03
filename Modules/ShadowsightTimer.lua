@@ -44,7 +44,7 @@ function ShadowsightTimer:Reset()
         self["timerFrame" .. i]:SetScript("OnUpdate", nil)
         self["timerFrame" .. i].font:SetTextColor(1, 0.8, 0)
     end
-    self:UnregisterEvent("CHAT_MSG_BG_SYSTEM_NEUTRAL")
+    self:UnregisterEvent("CHAT_MSG_RAID_BOSS_EMOTE")
     self:SetScript("OnEvent", nil)
 end
 
@@ -154,7 +154,7 @@ end
 
 function ShadowsightTimer:JOINED_ARENA()
     if Gladdy.db.shadowsightTimerEnabled then
-        self:RegisterEvent("CHAT_MSG_BG_SYSTEM_NEUTRAL")
+        self:RegisterEvent("CHAT_MSG_RAID_BOSS_EMOTE")
         self:SetScript("OnEvent", ShadowsightTimer.OnEvent)
         for i=1,2 do
             self["timerFrame" .. i].font:SetText("1:30")
@@ -170,7 +170,7 @@ function ShadowsightTimer:AURA_GAIN(unit, auraType, spellID)
     end
 end
 
-function ShadowsightTimer:CHAT_MSG_BG_SYSTEM_NEUTRAL(msg)
+function ShadowsightTimer:CHAT_MSG_RAID_BOSS_EMOTE(msg)
     for k,v in pairs(self.locale) do
         if str_find(msg, v) then
             if k == 0 then
