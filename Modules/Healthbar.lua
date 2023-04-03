@@ -113,13 +113,13 @@ function Healthbar:CreateFrame(unit)
     self:ResetUnit(unit)
     healthBar:RegisterUnitEvent("UNIT_HEALTH", unit)
     healthBar:RegisterUnitEvent("UNIT_MAXHEALTH", unit)
-    healthBar:RegisterUnitEvent("UNIT_MODEL_CHANGED", unit)
+    healthBar:RegisterUnitEvent("UNIT_NAME_UPDATE", unit)
     healthBar:SetScript("OnEvent", Healthbar.OnEvent)
 end
 
 function Healthbar.OnEvent(self, event, unit)
-    local isDead = UnitExists(unit) and UnitIsDeadOrGhost(unit) and not Gladdy:isFeignDeath(unit)
     if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
+    	local isDead = UnitExists(unit) and UnitIsDeadOrGhost(unit) and not Gladdy:isFeignDeath(unit)
         if isDead then
             Gladdy:SendMessage("UNIT_DEATH", unit)
             return
@@ -132,8 +132,7 @@ function Healthbar.OnEvent(self, event, unit)
         self.hp.max = healthMax
         Healthbar:SetText(unit, health, healthMax)
         Healthbar:SetHealthStatusBarColor(unit, self.hp.current, self.hp.max)
-    elseif event == "UNIT_MODEL_CHANGED" then
-    	print("UNIT_MODEL_CHANGED: Fired!")
+    elseif event == "UNIT_NAME_UPDATE" then
         local name = UnitName(unit)
         Gladdy.buttons[unit].name = name
         Healthbar:SetText(unit, self.hp.current, self.hp.max)
