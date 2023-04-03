@@ -238,7 +238,7 @@ function EventListener:ARENA_OPPONENT_UPDATE(unit, updateReason)
 				Gladdy:SendMessage("PET_STEALTH", unit)
 			end
 		elseif updateReason == "destroyed" then
-			if ( button.stealthed ) then
+			if ( button and button.stealthed ) then
 				button.stealthed = false
 			else
 				-- LEAVE
