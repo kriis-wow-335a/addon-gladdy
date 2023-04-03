@@ -166,8 +166,8 @@ function EventListener:COMBAT_LOG_EVENT_UNFILTERED(...)
             self:DetectSpec(srcUnit, Gladdy.specSpells[spellName])
         end
         if (eventType == "SPELL_CAST_SUCCESS" or eventType == "SPELL_MISSED") then
-        	if ( eventType == "SPELL_CAST_SUCCESS" and (spellName == "Vanish" or spellName == "Feign Death" or spellName == "Stealth" or spellName == "Prowl" or spellName == "Shadowmeld" or spellName == "Invisibility") ) then
-        		EventListener:ARENA_OPPONENT_UPDATE(srcUnit, "unseen") -- Hack for 3.3.5 - TODO: make these spellids for locale to work
+        	if ( eventType == "SPELL_CAST_SUCCESS" and Gladdy:StealthAbility()[spellName] ) then
+        		EventListener:ARENA_OPPONENT_UPDATE(srcUnit, "unseen") -- Hack for 3.3.5
         	end
 
             -- cooldown tracker
