@@ -108,13 +108,7 @@ function Gladdy:SpotEnemy(unit, auraScan)
 end
 
 function EventListener:COMBAT_LOG_EVENT_UNFILTERED(...)
-	-- timestamp,eventType,hideCaster,sourceGUID,sourceName,sourceFlags,sourceRaidFlags,destGUID,destName,destFlags,destRaidFlags,spellId,spellName,spellSchool
-	local _,eventType,_,sourceGUID,_,_,_,destGUID,_,_,_,spellID,spellName,spellSchool,extraSpellId,extraSpellName,extraSpellSchool = CombatLogGetCurrentEventInfo()
-
-	-- 3.3.5 Compat
-	if ( not eventType ) then
-		_, eventType, sourceGUID, _, _, destGUID, _, _, spellID, spellName, spellSchool, extraSpellId, extraSpellName, extraSpellSchool = ...
-	end
+	local _,eventType,_,sourceGUID,_,_,_,destGUID,_,_,_,spellID,spellName,spellSchool,extraSpellId,extraSpellName,extraSpellSchool = CombatLogGetCurrentEventInfo(...)
 
 	local srcUnit = Gladdy.guids[sourceGUID] -- can be a PET
 	local destUnit = Gladdy.guids[destGUID] -- can be a PET
