@@ -2,7 +2,7 @@ local type, ipairs, pairs, tinsert = type, ipairs, pairs, tinsert
 local GetSpellInfo = GetSpellInfo
 local AURA_TYPE_DEBUFF, AURA_TYPE_BUFF = AURA_TYPE_DEBUFF, AURA_TYPE_BUFF
 
-local LibClassAuras = LibStub:NewLibrary("LibClassAuras-1.0", 1)
+local LibClassAuras = LibStub:NewLibrary("LibClassAuras-1.0", 2)
 LibClassAuras.debuffs = {}
 LibClassAuras.debuffToId = {}
 LibClassAuras.buffs = {}

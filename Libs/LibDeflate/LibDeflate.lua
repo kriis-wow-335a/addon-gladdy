@@ -74,7 +74,7 @@ do
 	-- NOTE: Two version numbers needs to modify.
 	-- 1. On the top of LibDeflate.lua
 	-- 2. HERE
-	local _VERSION = "1.0.0-release"
+	local _VERSION = "1.0.1-release"
 
 	local _COPYRIGHT =
 	"LibDeflate ".._VERSION
