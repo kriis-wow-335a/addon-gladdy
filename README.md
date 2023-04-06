@@ -1,11 +1,11 @@
-# Gladdy - 3.3.5 - Tsoukie Edit
+# Gladdy for WotLK (3.3.5a)
 
 ### The most powerful arena addon for WoW WotLK 3.3.5
 
 ---
 
-### [Latest-Release Download Here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/archive/main/gladdy-3.3.5-main.zip)
-# ⚠️ ClassicAPI is REQUIRED! You can download and install [here](https://gitlab.com/Tsoukie/classicapi).
+### [Download Here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases)
+# ⚠️ ClassicAPI is REQUIRED! You can download and install [here](https://gitlab.com/Tsoukie/classicapi/-/releases).
 
 ### Origin
 
