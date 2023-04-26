@@ -4,8 +4,14 @@
 
 ---
 
-### [Download Here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases)
-# ⚠️ ClassicAPI is REQUIRED! You can download and install [here](https://gitlab.com/Tsoukie/classicapi/-/releases).
+### Download/Install
+- **1.** Get the latest version from [here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases).
+- **2.** Get the latest version of ClassicAPI [here](https://gitlab.com/Tsoukie/classicapi/-/releases). (⚠️Requirement)
+- **3.** Make sure **both** have been downloaded.
+- **4.** Extract the files within **both** the downloaded compressed .ZIP files.
+- **5.** Navigate within each extracted folder(s) looking for the following folders: "!!!ClassicAPI" and "Gladdy".
+- **6.** Move **both** folders named "!!!ClassicAPI" and "Gladdy" to your Interface\AddOns\ folder.
+- **7.** Relaunch the game.
 
 ### Origin
 
