@@ -7,13 +7,8 @@
 ## ⚠ This version is NOT related or affiliated with the official retail addon!
 
 ### 📋 [Report Issue](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues)
-### 📥 [Download / Install](https://gitlab.com/Tsoukie/gladdy-3.3.5#download-install)
+### 📥 [Download / Install](#download-install)
 ---
-
-<!-- blank line -->
-<!-- blank line -->
-<!-- blank line -->
-<!-- blank line -->
 
 ### Modules:
 - **Announcement** (drink, trinket usage, spec detection ...)
@@ -36,7 +31,7 @@
 - **VersionCheck** (checks if you use an older version that your teammate)
 - **XiconProfiles** (predefined profiles to start your configuration from)
 
-### Valid Slash commands
+### Commands:
 
 - **/gladdy ui** (shows config)
 - **/gladdy test** (standard 3v3 test mode)
@@ -45,7 +40,7 @@
 - **/gladdy reset** (resets current profile to default settings)
 
 ---
-# Download / Install
+# 📥 Download / Install
 
 1. Get the latest version from [here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases).
 2. Get the latest version of ClassicAPI [here](https://gitlab.com/Tsoukie/classicapi/-/releases). (⚠️Requirement)
@@ -55,13 +50,10 @@
 6. Move **both** folders named "!!!ClassicAPI" and "Gladdy" to your Interface\AddOns\ folder.
 7. Relaunch the game.
 
-<!-- blank line -->
-<!-- blank line -->
-<!-- blank line -->
-<!-- blank line -->
+📋 [Report Issue](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues)
 
 ---
-# Credits
+# ❤️ Credits
 
 Original addon by [XiconQoo](https://github.com/XiconQoo/) (Not related or affiliated with THIS version)
 
