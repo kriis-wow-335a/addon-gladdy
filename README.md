@@ -7,12 +7,8 @@
 ## ⚠ This version is NOT related or affiliated with the official retail addon!
 
 ### 📋 [Report Issue](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues)
-### 📥 [Download / Install](#download-install)
+### 📥 [Download / Install](#-download-install-1)
 ---
-
-<!-- blank line -->
-<br>
-<!-- blank line -->
 
 ### Modules:
 - **Announcement** (drink, trinket usage, spec detection ...)
