@@ -3,19 +3,12 @@
 
 <img src="https://i.imgur.com/zWXfMNU.png" align="center" width="50%" height="50%">
 
-## ⚠ This version is NOT related or affiliated with the official addon!
-**Please report any issues found with THIS version [here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues).**
-
 ---
 
-# Download/Install
-- **1.** Get the latest version from [here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases).
-- **2.** Get the latest version of ClassicAPI [here](https://gitlab.com/Tsoukie/classicapi/-/releases). (⚠️Requirement)
-- **3.** Make sure **both** have been downloaded.
-- **4.** Extract the files within **both** the downloaded compressed .ZIP files.
-- **5.** Navigate within each extracted folder(s) looking for the following folders: "!!!ClassicAPI" and "Gladdy".
-- **6.** Move **both** folders named "!!!ClassicAPI" and "Gladdy" to your Interface\AddOns\ folder.
-- **7.** Relaunch the game.
+## ⚠ This version is NOT related or affiliated with the official retail addon!
+
+📋 [**Report Issue**](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues)
+📥 [**Download / Install**](https://gitlab.com/Tsoukie/gladdy-3.3.5#downloadinstall)
 
 ---
 
@@ -47,6 +40,17 @@
 - **/gladdy test1** to **/gladdy test5** (test mode with 1-5 frames active)
 - **/gladdy hide** (hides the frames)
 - **/gladdy reset** (resets current profile to default settings)
+
+---
+
+# Download / Install
+- **1.** Get the latest version from [here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases).
+- **2.** Get the latest version of ClassicAPI [here](https://gitlab.com/Tsoukie/classicapi/-/releases). (⚠️Requirement)
+- **3.** Make sure **both** have been downloaded.
+- **4.** Extract the files within **both** the downloaded compressed .ZIP files.
+- **5.** Navigate within each extracted folder(s) looking for the following folders: "!!!ClassicAPI" and "Gladdy".
+- **6.** Move **both** folders named "!!!ClassicAPI" and "Gladdy" to your Interface\AddOns\ folder.
+- **7.** Relaunch the game.
 
 ---
 
