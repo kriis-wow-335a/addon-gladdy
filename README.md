@@ -1,8 +1,6 @@
-# Gladdy for WotLK (3.3.5a) - Tsoukie Version
+# Gladdy for WotLK (3.3.5a) - Tsoukie Edit
 
-### ⚠ This is NOT related to the official version!
-
-### The most powerful arena addon for WoW WotLK 3.3.5
+### ⚠ This edit NOT related to the official version!
 
 ---
 
@@ -15,6 +13,9 @@
 - **6.** Move **both** folders named "!!!ClassicAPI" and "Gladdy" to your Interface\AddOns\ folder.
 - **7.** Relaunch the game.
 
+---
+### The most powerful arena addon for WoW WotLK 3.3.5
+---
 ### Origin
 
 Based on https://github.com/XiconQoo/Gladdy-TBC
