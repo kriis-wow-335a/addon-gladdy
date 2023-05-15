@@ -49,13 +49,13 @@
 
 ---
 
-# Original Addon Credits (NOT related or affiliated with THIS version)
+# Credits
 
 Original addon by [XiconQoo](https://github.com/XiconQoo/).
 ###### <a target="_blank" rel="noopener noreferrer" href="https://www.paypal.me/xiconqoo/10"><img src="https://raw.githubusercontent.com/XiconQoo/Gladdy/readme-media/Paypal-Donate.png" height="30" style="margin-top:-30px;position:relative;top:20px;"></a> Please consider donating to the original author
 
 
-### Contributors
+### Original Contributors
 - [XyzKangUI](https://github.com/XyzKangUI)
 - [ManneN1](https://github.com/ManneN1)
 - [AlexFolland](https://github.com/AlexFolland)
