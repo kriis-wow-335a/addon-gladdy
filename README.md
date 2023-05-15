@@ -15,13 +15,12 @@
 - **6.** Move **both** folders named "!!!ClassicAPI" and "Gladdy" to your Interface\AddOns\ folder.
 - **7.** Relaunch the game.
 
-### Bug Reports
-
-Please report them [here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues)
-
 ### Origin
 
-Based on https://github.com/miraage/gladdy
+Based on https://github.com/XiconQoo/Gladdy-TBC
+
+###### <a target="_blank" rel="noopener noreferrer" href="https://www.paypal.me/xiconqoo/10"><img src="https://raw.githubusercontent.com/XiconQoo/Gladdy/readme-media/Paypal-Donate.png" height="30" style="margin-top:-30px;position:relative;top:20px;"></a> Please consider donating to the original author
+
 
 ### Modules:
 - **Announcement** (drink, trinket usage, spec detection ...)
