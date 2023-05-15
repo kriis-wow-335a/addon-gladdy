@@ -7,8 +7,8 @@
 
 ## ⚠ This version is NOT related or affiliated with the official retail addon!
 
-📋 [**Report Issue**](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues)
-📥 [**Download / Install**](https://gitlab.com/Tsoukie/gladdy-3.3.5#downloadinstall)
+### 📋 [Report Issue](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues)
+### 📥 [Download / Install](https://gitlab.com/Tsoukie/gladdy-3.3.5#download-install)
 
 ---
 
