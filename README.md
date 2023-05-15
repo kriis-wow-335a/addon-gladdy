@@ -1,6 +1,6 @@
 # Gladdy for WotLK (3.3.5a) - Tsoukie Edit
 
-### ⚠ This edit NOT related to the official version!
+### ⚠ This edit is NOT related to the official version!
 
 ---
 
