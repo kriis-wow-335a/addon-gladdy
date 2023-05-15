@@ -4,7 +4,7 @@
 <img src="https://i.imgur.com/zWXfMNU.png" align="center" width="50%" height="50%">
 
 ## ⚠ This version is NOT related or affiliated with the official addon!
-**Please report bugs found for THIS version [here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues).**
+**Please report any issues found with THIS version [here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues).**
 
 ---
 
