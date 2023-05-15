@@ -42,7 +42,7 @@
 ---
 # 📥 Download / Install
 
-1. Get the latest version from [here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases).
+1. Get the latest version of Gladdy-3.3.5 from [here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases).
 2. Get the latest version of ClassicAPI [here](https://gitlab.com/Tsoukie/classicapi/-/releases). (⚠️Requirement)
 3. Make sure **both** have been downloaded.
 4. Extract the files within **both** the downloaded compressed .ZIP files.
@@ -51,6 +51,10 @@
 7. Relaunch the game.
 
 📋 [Report Issue](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues)
+
+<!-- blank line -->
+<br>
+<!-- blank line -->
 
 ---
 # ❤️ Credits
