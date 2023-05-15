@@ -1,6 +1,6 @@
 # Gladdy for WotLK (3.3.5a) - Tsoukie Edit
 
-### ⚠ This edit is NOT related to the official version!
+### ⚠ This edit is NOT related or affiliated with the official version by XiconQoo!
 
 ---
 
@@ -16,7 +16,7 @@
 ---
 ### The most powerful arena addon for WoW WotLK 3.3.5
 ---
-### Origin
+### Original Addon Information
 
 Based on https://github.com/XiconQoo/Gladdy-TBC
 
