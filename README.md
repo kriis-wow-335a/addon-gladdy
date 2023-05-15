@@ -10,6 +10,10 @@
 ### 📥 [Download / Install](#download-install)
 ---
 
+<!-- blank line -->
+<br>
+<!-- blank line -->
+
 ### Modules:
 - **Announcement** (drink, trinket usage, spec detection ...)
 - **ArenaCountDown**
@@ -38,6 +42,10 @@
 - **/gladdy test1** to **/gladdy test5** (test mode with 1-5 frames active)
 - **/gladdy hide** (hides the frames)
 - **/gladdy reset** (resets current profile to default settings)
+
+<!-- blank line -->
+<br>
+<!-- blank line -->
 
 ---
 # 📥 Download / Install
