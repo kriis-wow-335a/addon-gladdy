@@ -1,9 +1,10 @@
 # Gladdy for WotLK (3.3.5a) - ClassicAPI Version
-**The most powerful arena addon for WoW WotLK 3.3.5a.**
+**The most powerful arena addon for WoW, now backported for WotLK 3.3.5a.**
 
 <img src="https://i.imgur.com/zWXfMNU.png" align="center" width="50%" height="50%">
 
-## ⚠ This version is NOT related or affiliated with the official addon by XiconQoo!
+## ⚠ This version is NOT related or affiliated with the official addon!
+**Please report bugs found for THIS version [here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues).**
 
 ---
 
@@ -51,11 +52,9 @@
 
 # Credits
 
-Original addon by [XiconQoo](https://github.com/XiconQoo/).
-###### <a target="_blank" rel="noopener noreferrer" href="https://www.paypal.me/xiconqoo/10"><img src="https://raw.githubusercontent.com/XiconQoo/Gladdy/readme-media/Paypal-Donate.png" height="30" style="margin-top:-30px;position:relative;top:20px;"></a> Please consider donating to the original author
+Original addon by [XiconQoo](https://github.com/XiconQoo/)
 
-
-### Original Contributors
+### Contributors
 - [XyzKangUI](https://github.com/XyzKangUI)
 - [ManneN1](https://github.com/ManneN1)
 - [AlexFolland](https://github.com/AlexFolland)
