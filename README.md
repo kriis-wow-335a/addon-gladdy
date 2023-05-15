@@ -52,7 +52,7 @@
 
 # Credits
 
-Original addon by [XiconQoo](https://github.com/XiconQoo/)
+Original addon by [XiconQoo](https://github.com/XiconQoo/) (Not related or affiliated with THIS version)
 
 ### Contributors
 - [XyzKangUI](https://github.com/XyzKangUI)
@@ -63,12 +63,4 @@ Original addon by [XiconQoo](https://github.com/XiconQoo/)
 - [veiz](https://github.com/veiz)
 
 ### Special Thanks
-- **miraage** - the original author of Gladdy! Your work set the foundation for this edit. Thanks!
-- **Schaka** - the maintainer of Gladdy! (thanks for letting me continue Gladdy and all the work you put into the TBC community)
-- **Macumba** (thanks for all the support, your feedback and your dedication for the TBC community)
-- **RMO** (without you I would not have modified Gladdy at all and thanks for all the suggestions and active feedback)
-- **Ur0b0r0s aka DrainTheLock** (thanks for testing, giving feedback and correcting/adding wrong CDs)
-- **Klimp** (thanks for all the suggestions and active feedback)
-- **the whole TBC addons 2.4.3 discord** (thanks for the support and great community, especially the MVPs)
-- **Hydra** (thanks for constructive feedback and suggestions)
-- **Xyz** (thanks for suggestions and extensive testing <3)
+- **miraage, Schaka, Macumba, RMO, Ur0b0r0s aka DrainTheLock, Klimp, the whole TBC addons 2.4.3 discord, Hydra, Xyz**
