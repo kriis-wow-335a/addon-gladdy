@@ -4,13 +4,14 @@
 <img src="https://i.imgur.com/zWXfMNU.png" align="center" width="50%" height="50%">
 
 ---
-
 ## ⚠ This version is NOT related or affiliated with the official retail addon!
 
 ### 📋 [Report Issue](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues)
 ### 📥 [Download / Install](https://gitlab.com/Tsoukie/gladdy-3.3.5#download-install)
-
 ---
+
+<!-- blank line -->
+<!-- blank line -->
 <!-- blank line -->
 <!-- blank line -->
 
@@ -44,10 +45,8 @@
 - **/gladdy reset** (resets current profile to default settings)
 
 ---
-<!-- blank line -->
-<!-- blank line -->
-
 # Download / Install
+
 1. Get the latest version from [here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases).
 2. Get the latest version of ClassicAPI [here](https://gitlab.com/Tsoukie/classicapi/-/releases). (⚠️Requirement)
 3. Make sure **both** have been downloaded.
@@ -56,10 +55,12 @@
 6. Move **both** folders named "!!!ClassicAPI" and "Gladdy" to your Interface\AddOns\ folder.
 7. Relaunch the game.
 
----
+<!-- blank line -->
+<!-- blank line -->
 <!-- blank line -->
 <!-- blank line -->
 
+---
 # Credits
 
 Original addon by [XiconQoo](https://github.com/XiconQoo/) (Not related or affiliated with THIS version)
