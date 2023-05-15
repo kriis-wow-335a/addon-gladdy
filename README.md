@@ -1,9 +1,9 @@
 # Gladdy for WotLK (3.3.5a) - ClassicAPI Version
 **The most powerful arena addon for WoW WotLK 3.3.5a.**
 
-## ⚠ This version is NOT related or affiliated with the official addon by XiconQoo!
-
 <img src="https://i.imgur.com/zWXfMNU.png" align="center" width="50%" height="50%">
+
+## ⚠ This version is NOT related or affiliated with the official addon by XiconQoo!
 
 ---
 
