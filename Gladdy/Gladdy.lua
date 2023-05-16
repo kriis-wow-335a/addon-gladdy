@@ -536,7 +536,7 @@ function Gladdy:JoinedArena()
     end
 
     if InCombatLockdown() then
-        Gladdy:Print("Gladdy frames show as soon as you leave combat")
+        --Gladdy:Print("Gladdy frames show as soon as you leave combat")
         self.showFrame = true
     else
         self:UpdateFrame()
