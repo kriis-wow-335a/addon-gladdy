@@ -196,13 +196,13 @@ function EventListener:COMBAT_LOG_EVENT_UNFILTERED(...)
 			end
 		end
 
-		-- 3.3.5 stealth detect
-		if ( eventType == "SPELL_AURA_APPLIED" or eventType == "SPELL_AURA_REMOVED" ) then
-			if ( Gladdy:StealthAbility()[spellName] ) then
-				if ( eventType == "SPELL_AURA_REMOVED" and Gladdy.buttons[srcUnit].stealthed ~= false ) then
-					EventListener:ARENA_OPPONENT_UPDATE(srcUnit, "seen")
-				else
-					EventListener:ARENA_OPPONENT_UPDATE(srcUnit, "unseen")
+		-- 3.3.5 Stealth Detect
+		if ( eventType == "SPELL_AURA_APPLIED" ) then
+			local button = Gladdy.buttons[srcUnit]
+
+			if ( not button.stealthed ) then
+				if ( Gladdy:StealthAbility()[spellName] ) then
+					button.stealthed = true
 				end
 			end
 		end
@@ -240,7 +240,8 @@ function EventListener:ARENA_OPPONENT_UPDATE(unit, updateReason)
 			end
 		elseif updateReason == "destroyed" then
 			if ( button and button.stealthed ) then
-				button.stealthed = nil
+				-- Fix for WotLK
+				EventListener:ARENA_OPPONENT_UPDATE(unit, "unseen")
 			else
 				-- LEAVE
 				if button then
