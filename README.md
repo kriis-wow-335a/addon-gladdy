@@ -62,8 +62,6 @@
 ---
 # 💬 FAQ
 
-- **Motivation for this backport?** This addon is fairly simple, so it was a good start to use in combination with my ClassicAPI addon to get running on the older 3.3.5a WotLK client. There were a handful of small modifications needed (event names) needed to make it successfully run, but most of the code is untouched from the original. I don't plan to change the foundation of the addon.
-
 - **Why do we have to download two addons?** It's easier to maintain/update compatibility and improvements across multiple addons at the moment. Perhaps at some point ClassicAPI will be embedded into this removing the dependency.
 
 - **Why are the totem icon modules removed?** These were removed because they require a significant amount of work to rewrite for the older client API. It is planned to be re-added in the future, but no ETA.
