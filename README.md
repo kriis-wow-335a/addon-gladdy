@@ -9,7 +9,7 @@
 ### 📥 [Installation](#-installation-1)
 ### 📋 [Report Issue](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues)
 ### 💬 [FAQ](#-faq-1)
-### ❤️ [Credits](#-credits-1)
+### ❤️ [Credits](#%EF%B8%8F-credits-1)
 
 ---
 ### Modules:
