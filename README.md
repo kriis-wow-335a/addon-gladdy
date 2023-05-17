@@ -1,60 +1,74 @@
-# Gladdy for WotLK (3.3.5a) - ClassicAPI Version
-**The most powerful arena addon for WoW, backported for WotLK 3.3.5a private servers.**
+# Gladdy for WotLK (3.3.5a - Private Server)
+**`The most powerful arena addon for WoW, backported for WotLK 3.3.5a private servers.`**
 
-<img src="https://i.imgur.com/zWXfMNU.png" align="center" width="50%" height="50%">
+<img src="https://i.imgur.com/zWXfMNU.png" width="50%">
 
 ---
-## ⚠ This version is NOT related or affiliated with the official retail addon!
 
+### ⚠ Note: This version is not related or affiliated with the official retail/classic addon!
+### 📥 [Installation](#-installation-1)
 ### 📋 [Report Issue](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues)
-### 📥 [Download / Install](#-download-install-1)
----
+### 💬 [FAQ](#-faq-1)
+### ❤️ [Credits](#-credits-1)
 
+---
 ### Modules:
-- **Announcement** (drink, trinket usage, spec detection ...)
-- **ArenaCountDown**
-- **Auras** (show important (de)buffs as well as interrupts on the class icon)
-- **BuffsDebuffs** (show buffs and debuffs on arena frames - can be filtered)
-- **CastBar** (shows a castbar, can be disabled)
-- **ClassIcon** (or specicon, once detected)
-- **Clicks** (bind spells or macros to click actions)
-- **CombatIndicator** (shows a sword icon if unit is in combat)
-- **Cooldown** (tracks important cooldowns)
-- **Diminishing** (tracks DRs)
-- **ExportImport** (share your profile with your friends in the form of a string, which can be imported)
-- **Highlight** (highlights focus and target)
-- **Pets** (show arena pets)
-- **Racial** (show arena racial cooldowns)
-- **Range Check** (checks the range to a unit by a configurable spell)
-- **Shadowsight Timer** (shows a little movable frame with time left until Shadow Eyes spawn)
-- **Trinket** (tracks trinket usage)
-- **VersionCheck** (checks if you use an older version that your teammate)
-- **XiconProfiles** (predefined profiles to start your configuration from)
+- **Announcement** • _Textual alert for: drink, trinket usage, spec detection_
+- **ArenaCountDown** • _Numrical countdown until match begins_
+- **Auras** • _Important (de)buffs, as well as interrupts displayed on class icon_
+- **BuffsDebuffs** • _Arena unit (de)buffs - can be filtered_
+- **CastBar** • _Arena unit castbar - can be disabled_
+- **ClassIcon** • _Arena unit class or spec icon - once detected_
+- **Clicks** • _Bind spells or macros to click actions_
+- **CombatIndicator** • _Display a sword icon if arena unit is affected by combat_
+- **Cooldown** • _Display and track important cooldowns_
+- **Diminishing** • _Display and track crowd control DRs_
+- **ExportImport** • _Share your profile with friends in the form of a string, which can be imported_
+- **Highlight** • _Highlights focus and target units_
+- **Pets** • _Display arena unit pets_
+- **Racial** • _Display arena unit racial cooldowns_
+- **Range Check** • _Checks the range of an arena unit by a configurable spell_
+- **Shadowsight Timer** • _Display a (movable) Shadow Eyes spawn timer_
+- **Trinket** • _Display arena unit trinket cooldowns_
+- **VersionCheck** • _Make sure you are using the most up-to-date gladdy version with your teammate_
+- **XiconProfiles** • _Pre-defined profiles to help you get started on your way to dominate the arena_
 
 ### Commands:
-
-- **/gladdy ui** (shows config)
-- **/gladdy test** (standard 3v3 test mode)
-- **/gladdy test1** to **/gladdy test5** (test mode with 1-5 frames active)
-- **/gladdy hide** (hides the frames)
-- **/gladdy reset** (resets current profile to default settings)
+- **`/gladdy ui`** - _Display config window_
+- **`/gladdy test`** - _Test Mode: 3v3_
+- **`/gladdy test1`** to **`/gladdy test5`** - _Test Mode: Display up to given number (1-5)_
+- **`/gladdy hide`** - _Hides frame(s)_
+- **`/gladdy reset`** - _Resets current profile to default settings_
 
 <!-- blank line -->
 <br>
 <!-- blank line -->
 
 ---
-# 📥 Download / Install
+# 📥 Installation
 
-1. Get the latest version of Gladdy-3.3.5 from [here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases).
-2. Get the latest version of ClassicAPI [here](https://gitlab.com/Tsoukie/classicapi/-/releases). (⚠️Requirement)
-3. Make sure **both** have been downloaded.
-4. Extract the files within **both** the downloaded compressed .ZIP files.
-5. Navigate within each extracted folder(s) looking for the following folders: "!!!ClassicAPI" and "Gladdy".
-6. Move **both** folders named "!!!ClassicAPI" and "Gladdy" to your Interface\AddOns\ folder.
-7. Relaunch the game.
+1. Download Latest Release `[.zip, .gz, ...]`:
+    - [`📥 Gladdy-3.3.5`](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases)
+    - [`📥 ️ClassicAPI`](https://gitlab.com/Tsoukie/classicapi/-/releases) **⚠Required**
+2. Extract **both** the downloaded compressed files _(eg. Right-Click -> Extract-All)_.
+3. Navigate within each extracted folder(s) looking for the following: `!!!ClassicAPI` or `Gladdy`.
+4. Move folder(s) named `!!!ClassicAPI` or `Gladdy` to your `Interface\AddOns\` folder.
+5. Re-launch game.
 
-📋 [Report Issue](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues)
+<!-- blank line -->
+<br>
+<!-- blank line -->
+
+---
+# 💬 FAQ
+
+- **Motivation for this backport?** This addon is fairly simple, so it was a good start to use in combination with my ClassicAPI addon to get running on the older 3.3.5a WotLK client. There were a handful of small modifications needed (event names) needed to make it successfully run, but most of the code is untouched from the original. I don't plan to change the foundation of the addon.
+
+- **Why do we have to download two addons?** It's easier to maintain/update compatibility and improvements across multiple addons at the moment. Perhaps at some point ClassicAPI will be embedded into this removing the dependency.
+
+- **Why are the totem icon modules removed?** These were removed because they require a significant amount of work to rewrite for the older client API. It is planned to be re-added in the future, but no ETA.
+
+- **I found a bug!** Please 📋 [report the issue](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues) with as much detail as possible.
 
 <!-- blank line -->
 <br>
@@ -63,15 +77,11 @@
 ---
 # ❤️ Credits
 
-Original addon by [XiconQoo](https://github.com/XiconQoo/) (Not related or affiliated with THIS version)
+_This_ version is modified and maintained by [Tsoukie](https://gitlab.com/Tsoukie/) and is **not** related or affiliated with any other version.
 
-### Contributors
-- [XyzKangUI](https://github.com/XyzKangUI)
-- [ManneN1](https://github.com/ManneN1)
-- [AlexFolland](https://github.com/AlexFolland)
-- [dfherr](https://github.com/dfherr)
-- [miraage](https://github.com/miraage)
-- [veiz](https://github.com/veiz)
+### Original AddOn
+**Author:** [XiconQoo](https://github.com/XiconQoo/) (not related/affiliated with this version)
 
-### Special Thanks
-- **miraage, Schaka, Macumba, RMO, Ur0b0r0s aka DrainTheLock, Klimp, the whole TBC addons 2.4.3 discord, Hydra, Xyz**
+- **Contributors**
+    - [XyzKangUI](https://github.com/XyzKangUI), [ManneN1](https://github.com/ManneN1), [AlexFolland](https://github.com/AlexFolland), [dfherr](https://github.com/dfherr), [miraage](https://github.com/miraage), [veiz](https://github.com/veiz)
+    - **Special Thanks**: Schaka, Macumba, RMO, Ur0b0r0s aka DrainTheLock, Klimp, the whole TBC addons 2.4.3 discord, Hydra, Xyz
