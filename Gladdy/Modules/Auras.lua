@@ -92,6 +92,7 @@ function Auras:CreateFrame(unit)
     auraFrame.cooldown:SetFrameStrata("MEDIUM")
     auraFrame.cooldown:SetFrameLevel(4)
     auraFrame.cooldown:SetReverse(true)
+    auraFrame.cooldown:SetDrawEdge(true)
     --auraFrame.cooldown:SetHideCountdownNumbers(true)
 
     auraFrame.cooldownFrame = CreateFrame("Frame", nil, auraFrame.frame)
