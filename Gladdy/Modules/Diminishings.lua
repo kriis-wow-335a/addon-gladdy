@@ -128,6 +128,7 @@ function Diminishings:CreateFrame(unit)
         --icon.cooldown:SetHideCountdownNumbers(true)
         icon.cooldown:SetFrameStrata(Gladdy.db.drFrameStrata)
         icon.cooldown:SetFrameLevel(Gladdy.db.drFrameLevel + 1)
+        icon.cooldown:SetDrawEdge(true)
 
         icon.cooldownFrame = CreateFrame("Frame", nil, icon)
         icon.cooldownFrame:ClearAllPoints()

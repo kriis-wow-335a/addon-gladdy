@@ -100,6 +100,7 @@ function Racial:CreateFrame(unit)
     --racial.cooldown:SetHideCountdownNumbers(true)
     racial.cooldown:SetFrameStrata(Gladdy.db.racialFrameStrata)
     racial.cooldown:SetFrameLevel(Gladdy.db.racialFrameLevel + 1)
+    racial.cooldown:SetDrawEdge(true)
 
     racial.cooldownFrame = CreateFrame("Frame", nil, racial)
     racial.cooldownFrame:ClearAllPoints()

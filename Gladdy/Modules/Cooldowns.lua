@@ -143,6 +143,7 @@ function Cooldowns:CreateIcon()
         icon.cooldown.noCooldownCount = true
         icon.cooldown:SetReverse(false)
         icon.cooldown:SetHideCountdownNumbers(true)
+        icon.cooldown:SetDrawEdge(true)
 
         icon.cooldownFrame = CreateFrame("Frame", nil, icon)
         icon.cooldownFrame:ClearAllPoints()

@@ -167,6 +167,7 @@ function Auras:CreateInterrupt(unit)
     interruptFrame.cooldown:SetFrameStrata("MEDIUM")
     interruptFrame.cooldown:SetFrameLevel(4)
     interruptFrame.cooldown:SetReverse(true)
+    interruptFrame.cooldown:SetDrawEdge(true)
     --interruptFrame.cooldown:SetHideCountdownNumbers(true)
 
     interruptFrame.cooldownFrame = CreateFrame("Frame", nil, interruptFrame.frame)

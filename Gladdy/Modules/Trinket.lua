@@ -109,6 +109,7 @@ function Trinket:CreateFrame(unit)
     --trinket.cooldown:SetHideCountdownNumbers(true)
     trinket.cooldown:SetFrameStrata(Gladdy.db.trinketFrameStrata)
     trinket.cooldown:SetFrameLevel(Gladdy.db.trinketFrameLevel + 1)
+    trinket.cooldown:SetDrawEdge(true)
 
     trinket.cooldownFrame = CreateFrame("Frame", nil, trinket)
     trinket.cooldownFrame:ClearAllPoints()
