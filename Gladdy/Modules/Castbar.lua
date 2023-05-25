@@ -352,6 +352,13 @@ Castbar.CastEventsFunc["UNIT_SPELLCAST_STOP"] = function(castBar, event, ...)
     end
     if ( (castBar.casting and event == "UNIT_SPELLCAST_STOP" and select(4, ...) == castBar.castID) or
             (castBar.channeling and event == "UNIT_SPELLCAST_CHANNEL_STOP") ) then
+
+    	if ( event == "UNIT_SPELLCAST_CHANNEL_STOP" ) then
+    		if ( castBar.value <= 0.2 ) then
+    			return
+    		end
+    	end
+
         if ( castBar.spark ) then
             castBar.spark:Hide()
         end
@@ -375,11 +382,11 @@ Castbar.CastEventsFunc["UNIT_SPELLCAST_FAILED"] = function(castBar, event, ...)
             castBar.spark:Hide()
         end
         if ( castBar.spellText ) then
-            if ( event == "UNIT_SPELLCAST_FAILED" ) then
+            --[[if ( event == "UNIT_SPELLCAST_FAILED" ) then
                 castBar.spellText:SetText("Failed")
-            else
+            else]]
                 castBar.spellText:SetText("Interrupted")
-            end
+            --end
         end
         castBar.bar:SetValue(castBar.maxValue)
         castBar.casting = nil
