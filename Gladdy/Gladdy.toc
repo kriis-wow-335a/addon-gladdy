@@ -1,9 +1,10 @@
 ## Interface: 30300
 ## Title: Gladdy - WotLK
-## Version: 2.26-Release
+## Version: 2.27-Release
 ## Notes: The most powerful arena AddOn for WoW 3.3.5
 ## Author: XiconQoo, DnB_Junkee, Knall, Tsoukie
 ## SavedVariables: GladdyXZ
+## RequiredDeps: !!!ClassicAPI
 ## OptionalDeps: SharedMedia, Blizzard_CombatLog, Blizzard_ArenaUI, Blizzard_CombatText, Plater, Kui_Nameplates, NeatPlates, TidyPlates_ThreatPlates, Tukui, ElvUI
 
 embeds.xml

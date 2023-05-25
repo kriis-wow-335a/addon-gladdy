@@ -334,7 +334,7 @@ Castbar.CastEventsFunc["UNIT_SPELLCAST_START"] = function(castBar, event, ...)
     Castbar:CAST_START(castBar.unit, name, texture, castBar.value, castBar.maxValue)
 end
 Castbar.CastEventsFunc["UNIT_SPELLCAST_SUCCEEDED"] = function(castBar, event, ...)
-    if (castBar.casting and event == "UNIT_SPELLCAST_SUCCEEDED" and select(2, ...) == castBar.castID) then
+    if (castBar.casting and event == "UNIT_SPELLCAST_SUCCEEDED" and select(4, ...) == castBar.castID) then
         if ( castBar.spark ) then
             castBar.spark:Hide()
         end
@@ -350,7 +350,7 @@ Castbar.CastEventsFunc["UNIT_SPELLCAST_STOP"] = function(castBar, event, ...)
     if ( not castBar:IsVisible() ) then
         castBar:SetAlpha(0)
     end
-    if ( (castBar.casting and event == "UNIT_SPELLCAST_STOP" and select(2, ...) == castBar.castID) or
+    if ( (castBar.casting and event == "UNIT_SPELLCAST_STOP" and select(4, ...) == castBar.castID) or
             (castBar.channeling and event == "UNIT_SPELLCAST_CHANNEL_STOP") ) then
         if ( castBar.spark ) then
             castBar.spark:Hide()
@@ -370,7 +370,7 @@ end
 Castbar.CastEventsFunc["UNIT_SPELLCAST_CHANNEL_STOP"] = Castbar.CastEventsFunc["UNIT_SPELLCAST_STOP"]
 Castbar.CastEventsFunc["UNIT_SPELLCAST_FAILED"] = function(castBar, event, ...)
     if ( castBar:IsShown() and
-            (castBar.casting and select(2, ...) == castBar.castID) and not castBar.fadeOut ) then
+            (castBar.casting and select(4, ...) == castBar.castID) and not castBar.fadeOut ) then
         if ( castBar.spark ) then
             castBar.spark:Hide()
         end

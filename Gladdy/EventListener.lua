@@ -195,17 +195,6 @@ function EventListener:COMBAT_LOG_EVENT_UNFILTERED(...)
 				Cooldowns:AURA_FADE(unit, spellId)
 			end
 		end
-
-		-- 3.3.5 Stealth Detect
-		if ( eventType == "SPELL_AURA_APPLIED" ) then
-			local button = Gladdy.buttons[srcUnit]
-
-			if ( not button.stealthed ) then
-				if ( Gladdy:StealthAbility()[spellName] ) then
-					button.stealthed = true
-				end
-			end
-		end
 	end
 end
 
@@ -232,17 +221,14 @@ function EventListener:ARENA_OPPONENT_UPDATE(unit, updateReason)
 		elseif updateReason == "unseen" then
 			-- STEALTH
 			if button then
-				button.stealthed = true
+				button.stealthed = false
 				Gladdy:SendMessage("ENEMY_STEALTH", unit, true)
 			end
 			if pet then
 				Gladdy:SendMessage("PET_STEALTH", unit)
 			end
 		elseif updateReason == "destroyed" then
-			if ( button and button.stealthed ) then
-				-- Fix for WotLK
-				EventListener:ARENA_OPPONENT_UPDATE(unit, "unseen")
-			else
+			if ( button and not button.stealthed ) then
 				-- LEAVE
 				if button then
 					Gladdy:SendMessage("UNIT_DESTROYED", unit)
@@ -250,6 +236,8 @@ function EventListener:ARENA_OPPONENT_UPDATE(unit, updateReason)
 				if pet then
 					Gladdy:SendMessage("PET_DESTROYED", unit)
 				end
+			else
+				EventListener:ARENA_OPPONENT_UPDATE(unit, "unseen")
 			end
 		elseif updateReason == "cleared" then
 			--Gladdy:Print("ARENA_OPPONENT_UPDATE", updateReason, unit)
@@ -309,6 +297,14 @@ function EventListener:UNIT_AURA(unit, isFullUpdate, updatedAuras)
 				Gladdy:SendMessage("AURA_GAIN_LIMIT", unit, auraType, n - 1)
 				break
 			end
+
+			-- 3.3.5a Stealth Detect
+			if ( i == 1 and not button.stealthed ) then
+				if ( Gladdy:StealthAbility()[spellName] ) then
+					button.stealthed = true
+				end
+			end
+
 			if Gladdy.exceptionNames[spellID] then
 				spellName = Gladdy.exceptionNames[spellID]
 			end
