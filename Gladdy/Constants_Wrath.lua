@@ -1080,13 +1080,11 @@ function Gladdy:Racials()
     return racials
 end
 
-
 local stealthAbility = {
 	[1856] = 1, -- Vanish
 	[1784] = 1, -- Stealth
 	[5215] = 1, -- Prowl
 	[58984] = 1, -- Meld
-	--[5384] = 1, -- Feign
 	[66] = 1, -- Invis
 }
 

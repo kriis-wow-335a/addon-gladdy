@@ -17,11 +17,20 @@ local L = Gladdy.L
 local Cooldowns = Gladdy.modules["Cooldowns"]
 local Diminishings = Gladdy.modules["Diminishings"]
 
+local PVP_TRINKET, NS, EM, POM, FD, INVIS
+
 local EventListener = Gladdy:NewModule("EventListener", 101, {
 	test = true,
 })
 
 function EventListener:Initialize()
+	PVP_TRINKET = GetSpellInfo(42292)
+	NS = GetSpellInfo(16188)
+	EM = GetSpellInfo(16166)
+	POM = GetSpellInfo(12043)
+	FD = GetSpellInfo(5384)
+	INVIS = GetSpellInfo(66)
+
 	self:RegisterMessage("JOINED_ARENA")
 end
 
@@ -107,6 +116,14 @@ function Gladdy:SpotEnemy(unit, auraScan)
 	end
 end
 
+local function CheckStealth(button, spellName)
+	if ( not button.stealthed ) then
+		if ( Gladdy:StealthAbility()[spellName] ) then
+			button.stealthed = true
+		end
+	end
+end
+
 function EventListener:COMBAT_LOG_EVENT_UNFILTERED(...)
 	local _,eventType,_,sourceGUID,_,_,_,destGUID,_,_,_,spellID,spellName,spellSchool,extraSpellId,extraSpellName,extraSpellSchool = CombatLogGetCurrentEventInfo(...)
 
@@ -115,10 +132,10 @@ function EventListener:COMBAT_LOG_EVENT_UNFILTERED(...)
 	if (Gladdy.db.shadowsightTimerEnabled and eventType == "SPELL_AURA_APPLIED" and spellID == 34709) then
 		Gladdy.modules["Shadowsight Timer"]:AURA_GAIN(nil, nil, 34709)
 	end
-
 	if Gladdy.exceptionNames[spellID] then
 		spellName = Gladdy.exceptionNames[spellID]
 	end
+
 	if destUnit then
 		-- diminish tracker
 		if Gladdy.buttons[destUnit] and Gladdy.db.drEnabled and extraSpellId == AURA_TYPE_DEBUFF then
@@ -298,11 +315,9 @@ function EventListener:UNIT_AURA(unit, isFullUpdate, updatedAuras)
 				break
 			end
 
-			-- 3.3.5a Stealth Detect
-			if ( i == 1 and not button.stealthed ) then
-				if ( Gladdy:StealthAbility()[spellName] ) then
-					button.stealthed = true
-				end
+			-- 3.3.5a Stealth Detect Workaround
+			if ( i == 1 ) then
+				CheckStealth(button, spellName)
 			end
 
 			if Gladdy.exceptionNames[spellID] then
@@ -381,46 +396,58 @@ end
 function EventListener:UNIT_SPELLCAST_SUCCEEDED(...)
 	--local unit, castGUID, spellID = ...
 	local unit, spellID = ...
-	unit = Gladdy:GetArenaUnit(unit, true)
-	if Gladdy.buttons[unit] then
-		local unitRace = Gladdy.buttons[unit].race
-		--local spellName = GetSpellInfo(spellID)
-		local spellName = spellID
 
-		if Gladdy.exceptionNames[spellID] then
-			spellName = Gladdy.exceptionNames[spellID]
+	if ( unit == "player" ) then
+		if ( spellID == INVIS ) then
+			for _, Button in pairs(Gladdy.buttons) do
+				CheckStealth(Button, spellID)
+			end
 		end
+	else
+		unit = Gladdy:GetArenaUnit(unit, true) or unit
+		local Button = Gladdy.buttons[unit]
+		if Button then
+			local unitRace = Button.race
+			--local spellName = GetSpellInfo(spellID)
+			local spellName = spellID
 
-		-- spec detection
-		if spellName and  Gladdy.specSpells[spellName] and not Gladdy.buttons[unit].spec then
-			self:DetectSpec(unit, Gladdy.specSpells[spellName])
-		end
+			if Gladdy.exceptionNames[spellID] then
+				spellName = Gladdy.exceptionNames[spellID]
+			end
 
-		-- trinket
-		--if spellID == 42292 or spellID == 59752 then
-		if spellID == "Every Man for Himself" or spellID == "PvP Trinket" then
-			Gladdy:Debug("INFO", "UNIT_SPELLCAST_SUCCEEDED - TRINKET_USED", unit, spellID)
-			Gladdy:SendMessage("TRINKET_USED", unit)
-		end
+			-- spec detection
+			if spellName and  Gladdy.specSpells[spellName] and not Button.spec then
+				self:DetectSpec(unit, Gladdy.specSpells[spellName])
+			end
 
-		-- racial
-		--if unitRace and  Gladdy:Racials()[unitRace].spellName == spellName and Gladdy:Racials()[unitRace][spellID] then
-		if unitRace and  Gladdy:Racials()[unitRace].spellName == spellName then
-			Gladdy:Debug("INFO", "UNIT_SPELLCAST_SUCCEEDED - RACIAL_USED", unit, spellID)
-			Gladdy:SendMessage("RACIAL_USED", unit)
-		end
+			-- trinket
+			--if spellID == 42292 or spellID == 59752 then
+			if Gladdy:Racials()["Human"].spellName == spellID or spellID == PVP_TRINKET then
+				Gladdy:Debug("INFO", "UNIT_SPELLCAST_SUCCEEDED - TRINKET_USED", unit, spellID)
+				Gladdy:SendMessage("TRINKET_USED", unit)
+			end
 
-		--cooldown
-		local unitClass
-		if (Gladdy:GetCooldownList()[Gladdy.buttons[unit].class][unit]) then
-			unitClass = Gladdy.buttons[unit].class
-		else
-			unitClass = Gladdy.buttons[unit].race
-		end
-		--if spellID ~= 16188 and spellID ~= 17116 and spellID ~= 16166 and spellID ~= 12043 and spellID ~= 5384 then -- Nature's Swiftness CD starts when buff fades
-		if spellID ~= "Nature's Swiftness" and spellID ~= "Elemental Mastery" and spellID ~= "Presence of Mind" and spellID ~= "Feign Death" then -- Nature's Swiftness CD starts when buff fades
-			Gladdy:Debug("INFO", "UNIT_SPELLCAST_SUCCEEDED", "- CooldownUsed", unit, "spellID:", spellID)
-			Cooldowns:CooldownUsed(unit, unitClass, spellID)
+			-- racial
+			--if unitRace and  Gladdy:Racials()[unitRace].spellName == spellName and Gladdy:Racials()[unitRace][spellID] then
+			if unitRace and Gladdy:Racials()[unitRace].spellName == spellName then
+				Gladdy:Debug("INFO", "UNIT_SPELLCAST_SUCCEEDED - RACIAL_USED", unit, spellID)
+				Gladdy:SendMessage("RACIAL_USED", unit)
+			end
+
+			--cooldown
+			local unitClass
+			if (Gladdy:GetCooldownList()[Button.class][unit]) then
+				unitClass = Button.class
+			else
+				unitClass = Button.race
+			end
+			--if spellID ~= 16188 and spellID ~= 17116 and spellID ~= 16166 and spellID ~= 12043 and spellID ~= 5384 then -- Nature's Swiftness CD starts when buff fades
+			if spellID ~= NS and spellID ~= EM and spellID ~= POM and spellID ~= FD then -- Nature's Swiftness CD starts when buff fades
+				Gladdy:Debug("INFO", "UNIT_SPELLCAST_SUCCEEDED", "- CooldownUsed", unit, "spellID:", spellID)
+				Cooldowns:CooldownUsed(unit, unitClass, spellID)
+			end
+
+			CheckStealth(Button, spellID)
 		end
 	end
 end
