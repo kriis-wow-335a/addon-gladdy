@@ -29,6 +29,7 @@
 - **Racial** • _Display arena unit racial cooldowns_
 - **Range Check** • _Checks the range of an arena unit by a configurable spell_
 - **Shadowsight Timer** • _Display a (movable) Shadow Eyes spawn timer_
+- **TotemPlates** • _Display icons above totems instead of normal nameplates_
 - **Trinket** • _Display arena unit trinket cooldowns_
 - **VersionCheck** • _Make sure you are using the most up-to-date gladdy version with your teammate_
 - **XiconProfiles** • _Pre-defined profiles to help you get started on your way to dominate the arena_
@@ -64,7 +65,7 @@
 
 - **Why do we have to download two addons?** It's easier to maintain/update compatibility and improvements across multiple addons at the moment. Perhaps at some point ClassicAPI will be embedded into this removing the dependency.
 
-- **Why are the totem icon modules removed?** These were removed because they require a significant amount of work to rewrite for the older client API. It is planned to be re-added in the future, but no ETA.
+- **Why is the totem pulse module missing?** Due to older (3.3.5a) client limitations of not being able to accurately determine who the totem nameplate belongs to.
 
 - **I found a bug!** Please 📋 [report the issue](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues) with as much detail as possible.
 

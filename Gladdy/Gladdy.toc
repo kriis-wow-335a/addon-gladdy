@@ -1,6 +1,6 @@
 ## Interface: 30300
 ## Title: Gladdy - WotLK
-## Version: 2.29-Release
+## Version: 2.30-Release
 ## Notes: The most powerful arena AddOn for WoW 3.3.5
 ## Author: XiconQoo, DnB_Junkee, Knall, Tsoukie
 ## SavedVariables: GladdyXZ
@@ -27,8 +27,7 @@ Modules\Classicon.lua
 Modules\Clicks.lua
 Modules\Diminishings.lua
 Modules\Highlight.lua
-##Modules\TotemPlates.lua
-##Modules\TotemPulse.lua
+Modules\TotemPlates.lua
 Modules\Trinket.lua
 Modules\Racial.lua
 Modules\Cooldowns.lua
