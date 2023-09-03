@@ -51,8 +51,6 @@
 1. Download Latest Release `[.zip, .gz, ...]`:
 	- <a href="https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases/permalink/latest" target="_blank">`📥 Gladdy-3.3.5`</a>
 	- <a href="https://gitlab.com/Tsoukie/classicapi/-/releases/permalink/latest" target="_blank">`📥 Gladdy-3.3.5`</a> **⚠Required**
-    - [`📥 Gladdy-3.3.5`](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases)
-    - [`📥 ️ClassicAPI`](https://gitlab.com/Tsoukie/classicapi/-/releases) **⚠Required**
 2. Extract **both** the downloaded compressed files _(eg. Right-Click -> Extract-All)_.
 3. Navigate within each extracted folder(s) looking for the following: `!!!ClassicAPI` or `Gladdy`.
 4. Move folder(s) named `!!!ClassicAPI` or `Gladdy` to your `Interface\AddOns\` folder.
