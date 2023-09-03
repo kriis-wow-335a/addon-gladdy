@@ -17,7 +17,7 @@ local L = Gladdy.L
 local Cooldowns = Gladdy.modules["Cooldowns"]
 local Diminishings = Gladdy.modules["Diminishings"]
 
-local PVP_TRINKET, NS, EM, POM, FD, INVIS
+local PVP_TRINKET, NS, EM, POM, FD
 
 local EventListener = Gladdy:NewModule("EventListener", 101, {
 	test = true,
@@ -29,7 +29,6 @@ function EventListener:Initialize()
 	EM = GetSpellInfo(16166)
 	POM = GetSpellInfo(12043)
 	FD = GetSpellInfo(5384)
-	INVIS = GetSpellInfo(66)
 
 	self:RegisterMessage("JOINED_ARENA")
 end
