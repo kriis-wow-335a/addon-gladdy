@@ -116,14 +116,6 @@ function Gladdy:SpotEnemy(unit, auraScan)
 	end
 end
 
-local function CheckStealth(button, spellName)
-	if ( not button.stealthed ) then
-		if ( Gladdy:StealthAbility()[spellName] ) then
-			button.stealthed = true
-		end
-	end
-end
-
 function EventListener:COMBAT_LOG_EVENT_UNFILTERED(...)
 	local _,eventType,_,sourceGUID,_,_,_,destGUID,_,_,_,spellID,spellName,spellSchool,extraSpellId,extraSpellName,extraSpellSchool = CombatLogGetCurrentEventInfo(...)
 
@@ -216,50 +208,46 @@ function EventListener:COMBAT_LOG_EVENT_UNFILTERED(...)
 end
 
 function EventListener:ARENA_OPPONENT_UPDATE(unit, updateReason)
-	--[[ updateReason: seen, unseen, destroyed, cleared ]]
+    --[[ updateReason: seen, unseen, destroyed, cleared ]]
 
-	unit = Gladdy:GetArenaUnit(unit)
-	local button = Gladdy.buttons[unit]
-	local pet = Gladdy.modules["Pets"].frames[unit]
-	Gladdy:Debug("INFO", "ARENA_OPPONENT_UPDATE", unit, updateReason)
-	if button or pet then
-		if updateReason == "seen" then
-			-- ENEMY_SPOTTED
-			if button then
-				button.stealthed = false
-				Gladdy:SendMessage("ENEMY_STEALTH", unit, false)
-				if not button.class or not button.race then
-					Gladdy:SpotEnemy(unit, true)
-				end
-			end
-			if pet then
-				Gladdy:SendMessage("PET_SPOTTED", unit)
-			end
-		elseif updateReason == "unseen" then
-			-- STEALTH
-			if button then
-				button.stealthed = false
-				Gladdy:SendMessage("ENEMY_STEALTH", unit, true)
-			end
-			if pet then
-				Gladdy:SendMessage("PET_STEALTH", unit)
-			end
-		elseif updateReason == "destroyed" then
-			if ( button and not button.stealthed ) then
-				-- LEAVE
-				if button then
-					Gladdy:SendMessage("UNIT_DESTROYED", unit)
-				end
-				if pet then
-					Gladdy:SendMessage("PET_DESTROYED", unit)
-				end
-			else
-				EventListener:ARENA_OPPONENT_UPDATE(unit, "unseen")
-			end
-		elseif updateReason == "cleared" then
-			--Gladdy:Print("ARENA_OPPONENT_UPDATE", updateReason, unit)
-		end
-	end
+    unit = Gladdy:GetArenaUnit(unit)
+    local button = Gladdy.buttons[unit]
+    local pet = Gladdy.modules["Pets"].frames[unit]
+    Gladdy:Debug("INFO", "ARENA_OPPONENT_UPDATE", unit, updateReason)
+    if button or pet then
+        if updateReason == "seen" then
+            -- ENEMY_SPOTTED
+            if button then
+                button.stealthed = false
+                Gladdy:SendMessage("ENEMY_STEALTH", unit, false)
+                if not button.class or not button.race then
+                    Gladdy:SpotEnemy(unit, true)
+                end
+            end
+            if pet then
+                Gladdy:SendMessage("PET_SPOTTED", unit)
+            end
+        elseif updateReason == "unseen" then
+            -- STEALTH
+            if button then
+                button.stealthed = true
+                Gladdy:SendMessage("ENEMY_STEALTH", unit, true)
+            end
+            if pet then
+                Gladdy:SendMessage("PET_STEALTH", unit)
+            end
+        elseif updateReason == "destroyed" then
+            -- LEAVE
+            if button then
+                Gladdy:SendMessage("UNIT_DESTROYED", unit)
+            end
+            if pet then
+                Gladdy:SendMessage("PET_DESTROYED", unit)
+            end
+        elseif updateReason == "cleared" then
+            --Gladdy:Print("ARENA_OPPONENT_UPDATE", updateReason, unit)
+        end
+    end
 end
 
 Gladdy.cooldownBuffs = {
@@ -314,12 +302,6 @@ function EventListener:UNIT_AURA(unit, isFullUpdate, updatedAuras)
 				Gladdy:SendMessage("AURA_GAIN_LIMIT", unit, auraType, n - 1)
 				break
 			end
-
-			-- 3.3.5a Stealth Detect Workaround
-			if ( i == 1 ) then
-				CheckStealth(button, spellName)
-			end
-
 			if Gladdy.exceptionNames[spellID] then
 				spellName = Gladdy.exceptionNames[spellID]
 			end
@@ -396,58 +378,47 @@ end
 function EventListener:UNIT_SPELLCAST_SUCCEEDED(...)
 	--local unit, castGUID, spellID = ...
 	local unit, spellID = ...
+	unit = Gladdy:GetArenaUnit(unit, true) or unit
+	local Button = Gladdy.buttons[unit]
+	if Button then
+		local unitRace = Button.race
+		--local spellName = GetSpellInfo(spellID)
+		local spellName = spellID
 
-	if ( unit == "player" ) then
-		if ( spellID == INVIS ) then
-			for _, Button in pairs(Gladdy.buttons) do
-				CheckStealth(Button, spellID)
-			end
+		if Gladdy.exceptionNames[spellID] then
+			spellName = Gladdy.exceptionNames[spellID]
 		end
-	else
-		unit = Gladdy:GetArenaUnit(unit, true) or unit
-		local Button = Gladdy.buttons[unit]
-		if Button then
-			local unitRace = Button.race
-			--local spellName = GetSpellInfo(spellID)
-			local spellName = spellID
 
-			if Gladdy.exceptionNames[spellID] then
-				spellName = Gladdy.exceptionNames[spellID]
-			end
+		-- spec detection
+		if spellName and  Gladdy.specSpells[spellName] and not Button.spec then
+			self:DetectSpec(unit, Gladdy.specSpells[spellName])
+		end
 
-			-- spec detection
-			if spellName and  Gladdy.specSpells[spellName] and not Button.spec then
-				self:DetectSpec(unit, Gladdy.specSpells[spellName])
-			end
+		-- trinket
+		--if spellID == 42292 or spellID == 59752 then
+		if Gladdy:Racials()["Human"].spellName == spellID or spellID == PVP_TRINKET then
+			Gladdy:Debug("INFO", "UNIT_SPELLCAST_SUCCEEDED - TRINKET_USED", unit, spellID)
+			Gladdy:SendMessage("TRINKET_USED", unit)
+		end
 
-			-- trinket
-			--if spellID == 42292 or spellID == 59752 then
-			if Gladdy:Racials()["Human"].spellName == spellID or spellID == PVP_TRINKET then
-				Gladdy:Debug("INFO", "UNIT_SPELLCAST_SUCCEEDED - TRINKET_USED", unit, spellID)
-				Gladdy:SendMessage("TRINKET_USED", unit)
-			end
+		-- racial
+		--if unitRace and  Gladdy:Racials()[unitRace].spellName == spellName and Gladdy:Racials()[unitRace][spellID] then
+		if unitRace and Gladdy:Racials()[unitRace].spellName == spellName then
+			Gladdy:Debug("INFO", "UNIT_SPELLCAST_SUCCEEDED - RACIAL_USED", unit, spellID)
+			Gladdy:SendMessage("RACIAL_USED", unit)
+		end
 
-			-- racial
-			--if unitRace and  Gladdy:Racials()[unitRace].spellName == spellName and Gladdy:Racials()[unitRace][spellID] then
-			if unitRace and Gladdy:Racials()[unitRace].spellName == spellName then
-				Gladdy:Debug("INFO", "UNIT_SPELLCAST_SUCCEEDED - RACIAL_USED", unit, spellID)
-				Gladdy:SendMessage("RACIAL_USED", unit)
-			end
-
-			--cooldown
-			local unitClass
-			if (Gladdy:GetCooldownList()[Button.class][unit]) then
-				unitClass = Button.class
-			else
-				unitClass = Button.race
-			end
-			--if spellID ~= 16188 and spellID ~= 17116 and spellID ~= 16166 and spellID ~= 12043 and spellID ~= 5384 then -- Nature's Swiftness CD starts when buff fades
-			if spellID ~= NS and spellID ~= EM and spellID ~= POM and spellID ~= FD then -- Nature's Swiftness CD starts when buff fades
-				Gladdy:Debug("INFO", "UNIT_SPELLCAST_SUCCEEDED", "- CooldownUsed", unit, "spellID:", spellID)
-				Cooldowns:CooldownUsed(unit, unitClass, spellID)
-			end
-
-			CheckStealth(Button, spellID)
+		--cooldown
+		local unitClass
+		if (Gladdy:GetCooldownList()[Button.class][unit]) then
+			unitClass = Button.class
+		else
+			unitClass = Button.race
+		end
+		--if spellID ~= 16188 and spellID ~= 17116 and spellID ~= 16166 and spellID ~= 12043 and spellID ~= 5384 then -- Nature's Swiftness CD starts when buff fades
+		if spellID ~= NS and spellID ~= EM and spellID ~= POM and spellID ~= FD then -- Nature's Swiftness CD starts when buff fades
+			Gladdy:Debug("INFO", "UNIT_SPELLCAST_SUCCEEDED", "- CooldownUsed", unit, "spellID:", spellID)
+			Cooldowns:CooldownUsed(unit, unitClass, spellID)
 		end
 	end
 end

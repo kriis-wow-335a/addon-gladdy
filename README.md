@@ -49,6 +49,8 @@
 # 📥 Installation
 
 1. Download Latest Release `[.zip, .gz, ...]`:
+	- <a href="https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases/permalink/latest" target="_blank">`📥 Gladdy-3.3.5`</a>
+	- <a href="https://gitlab.com/Tsoukie/classicapi/-/releases/permalink/latest" target="_blank">`📥 Gladdy-3.3.5`</a> **⚠Required**
     - [`📥 Gladdy-3.3.5`](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases)
     - [`📥 ️ClassicAPI`](https://gitlab.com/Tsoukie/classicapi/-/releases) **⚠Required**
 2. Extract **both** the downloaded compressed files _(eg. Right-Click -> Extract-All)_.
