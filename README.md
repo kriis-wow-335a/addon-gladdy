@@ -65,8 +65,6 @@
 
 - **Why do we have to download two addons?** It's easier to maintain/update compatibility and improvements across multiple addons at the moment. Perhaps at some point ClassicAPI will be embedded into this removing the dependency.
 
-- **Why does totem plates not work with X and Y nameplate addon?** Most nameplate addons created for the older client (3.3.5a) modify or do weird things with the default nameplates and I haven't had time to add special support for each and every one of them. Right now only the default Blizzard nameplates are supported. If you use a nameplate addon it's best to disable the Totem Plate module to avoid any issues.
-
 - **Why is the totem pulse module missing?** Due to older (3.3.5a) client limitations of not being able to accurately determine who the totem nameplate belongs to.
 
 - **I found a bug!** Please 📋 [report the issue](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues) with as much detail as possible.
