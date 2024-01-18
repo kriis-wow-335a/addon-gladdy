@@ -1,13 +1,15 @@
 local select, pairs, tremove, tinsert, format, strsplit, tonumber, ipairs = select, pairs, tremove, tinsert, format, strsplit, tonumber, ipairs
-local UnitName = UnitName
 local Gladdy = LibStub("Gladdy")
 local L = Gladdy.L
-local GetSpellInfo, CreateFrame = GetSpellInfo, CreateFrame
+local UnitName, GetSpellInfo, CreateFrame, WorldFrame = UnitName, GetSpellInfo, CreateFrame, WorldFrame
 local totemData, totemNameTotemData = Gladdy:GetTotemData()
 
-local NAMEPLATE_NUM
-local NAMEPLATE_NUM_PREVIOUS
-local TARGET_CURRENT
+local NAMEPLATE_LOGIN = -.4 -- Delay processing all nameplates on initial load.
+local NAMEPLATE_THROTTLE = .5 -- .04 = instant
+local NAMEPLATE_THROTTLE_CURRENT = NAMEPLATE_LOGIN
+local NAMEPLATE_NUM = 0
+local NAMEPLATE_NUM_PREVIOUS = 0
+local NAMEPLATE_TARGET
 
 ---------------------------------------------------
 
@@ -147,42 +149,56 @@ function TotemPlates.OnEvent(self, event, ...)
 end
 
 function TotemPlates:Initialize()
-	self:UpdateFrameOnce()
-	self:SetFrameStrata("BACKGROUND") -- Prevent icons from overlapping other frames.
-end
-
-local function NameplateScanValid(Frame)
-	if ( Frame and not
-		(Frame:GetName() or
-		Frame:GetID() ~= 0 or
-		Frame:GetObjectType() ~= "Frame" or
-		Frame:GetNumChildren() == 0 or
-		Frame:GetNumRegions() == 0)
-	 ) then
-		return true
+	if ( IsAddOnLoaded("Kui_Nameplates") ) then
+		self.addon = "Kui_Nameplates"
+	elseif ( IsAddOnLoaded("ElvUI") ) then
+		local E = unpack(ElvUI)
+		if ( E.private.nameplates.enable ) then
+			return
+		end
 	end
+
+	TotemPlates.void = function()end
+	self:SetScript("OnEvent", TotemPlates.OnEvent)
+	self:RegisterEvent("PLAYER_ENTERING_WORLD")
 end
 
-local function NameplateChildren()
-	return WorldFrame:GetChildren()
-end
-
-local function NameplateScan(...)
-	for i = 1, NAMEPLATE_NUM do
-		local Frame = select(i, ...)
-		if ( Frame:IsShown() and NameplateScanValid(Frame) and not Frame.gladdyTotemFrame ) then
-			TotemPlates:CreateTotemFrame(Frame)
+local function NameplateScanValid(self)
+	if ( self ) then
+		if ( TotemPlates.addon ) then
+			return TotemPlates:GetAddonFrame(self)
+		elseif ( not self:GetName() ) then
+			local _, obj = self:GetRegions()
+			if ( obj and obj:GetObjectType() == "Texture" ) then
+				return obj:GetTexture() == "Interface\\Tooltips\\Nameplate-Border"
+			end
 		end
 	end
 end
 
-local function NameplateHandler()
-	NAMEPLATE_NUM = WorldFrame:GetNumChildren()
-	if ( NAMEPLATE_NUM ~= NAMEPLATE_NUM_PREVIOUS ) then
-		NAMEPLATE_NUM_PREVIOUS = NAMEPLATE_NUM
+local function NameplateScan(nameplate, ...)
+	if ( nameplate ) then
+		if ( (not nameplate.gladdy) and NameplateScanValid(nameplate) ) then
+			TotemPlates:Create(nameplate)
+		end
 
-		NameplateScan(NameplateChildren())
+		return NameplateScan(...)
 	end
+end
+
+local function NameplateHandler(self, elapsed)
+	if ( NAMEPLATE_THROTTLE_CURRENT > NAMEPLATE_THROTTLE ) then
+		NAMEPLATE_NUM = WorldFrame:GetNumChildren()
+
+		if ( NAMEPLATE_NUM ~= NAMEPLATE_NUM_PREVIOUS ) then
+			NameplateScan(WorldFrame:GetChildren())
+			NAMEPLATE_NUM_PREVIOUS = NAMEPLATE_NUM
+		end
+
+		NAMEPLATE_THROTTLE_CURRENT = 0
+	end
+
+	NAMEPLATE_THROTTLE_CURRENT = NAMEPLATE_THROTTLE_CURRENT + elapsed
 end
 
 ---------------------------------------------------
@@ -191,23 +207,23 @@ end
 
 ---------------------------------------------------
 
-local function PLAYER_TARGET_NAMEPLATE_CHANGED(...)
-	for i = 1, NAMEPLATE_NUM do
-		local nameplate = select(i, ...)
+local function PLAYER_TARGET_CHANGED_UPDATE(nameplate, ...)
+	if ( nameplate ) then
+		local totem = nameplate.gladdy
 
-		if ( NameplateScanValid(nameplate) and nameplate.gladdyTotemFrameActive ) then
-			if ( nameplate:IsShown() and TotemPlates:NameplateTypeValid(nameplate) ) then
-				TotemPlates:SetTotemAlpha(nameplate, nameplate.nametext:GetText())
-			end
+		if ( totem and totem.active ) then
+			TotemPlates:SetTotemAlpha(totem, totem.nametext:GetText())
 		end
+
+		return PLAYER_TARGET_CHANGED_UPDATE(...)
 	end
 end
 
 function TotemPlates:PLAYER_TARGET_CHANGED()
-	TARGET_CURRENT = UnitName("target")
+	NAMEPLATE_TARGET = UnitName("target")
 
-	if ( TARGET_CURRENT and NAMEPLATE_NUM ) then
-		PLAYER_TARGET_NAMEPLATE_CHANGED(NameplateChildren())
+	if ( NAMEPLATE_TARGET ) then
+		PLAYER_TARGET_CHANGED_UPDATE(WorldFrame:GetChildren())
 	end
 end
 
@@ -217,31 +233,33 @@ function TotemPlates:NAME_PLATE_UNIT_ADDED(nameplate)
 			nameplate = self -- OnShow
 		end
 
-		local nameplateText = nameplate.nametext:GetText()
-		local totemData = totemNameTotemData[nameplateText]
+		local totem = nameplate.gladdy
+		if ( totem ) then
+			local nameplateText = totem.nametext:GetText()
+			local totemData = totemNameTotemData[nameplateText]
 
-		if ( totemData ) then
-			if ( TotemPlates:NameplateTypeValid(nameplate) ) then
-				local Totem = Gladdy.db.npTotemColors["totem" .. totemData.id]
+			if ( totemData ) then
+				if ( TotemPlates:NameplateTypeValid(totem) ) then
+					local Totem = Gladdy.db.npTotemColors["totem" .. totemData.id]
 
-				if ( Totem.enabled ) then
-					local totemFrame = nameplate.gladdyTotemFrame
-					totemFrame.totemIcon:SetTexture(totemData.texture)
-					totemFrame.totemBorder:SetVertexColor(Totem.color.r, Totem.color.g, Totem.color.b, Totem.color.a)
-					totemFrame.totemName:SetText(Totem.customText or "")
+					if ( Totem.enabled ) then
+						totem.totemIcon:SetTexture(totemData.texture)
+						totem.totemBorder:SetVertexColor(Totem.color.r, Totem.color.g, Totem.color.b, Totem.color.a)
+						totem.totemName:SetText(Totem.customText or "")
 
-					TotemPlates:ToggleTotem(nameplate, true)
-					TotemPlates:ToggleAddon(nameplate)
-					nameplate.gladdyTotemFrameActive = totemData
+						TotemPlates:ToggleTotem(totem, true)
+						TotemPlates:ToggleAddon(nameplate)
+						totem.active = totemData
 
-					TotemPlates:SetTotemAlpha(nameplate, nameplateText)
-				else
-					-- If certain totem is disabled, then hide it and the plate depending on setting.
-					if ( nameplate.gladdyTotemFrameActive ) then
-						TotemPlates:ToggleTotem(nameplate)
+						TotemPlates:SetTotemAlpha(totem, nameplateText)
+					else
+						-- If certain totem is disabled, then hide it and the plate depending on setting.
+						if ( totem.active ) then
+							TotemPlates:ToggleTotem(totem)
+						end
+
+						TotemPlates:ToggleAddon(nameplate, not Gladdy.db.npTotemsHideDisabledTotems)
 					end
-
-					TotemPlates:ToggleAddon(nameplate, not Gladdy.db.npTotemsHideDisabledTotems)
 				end
 			end
 		end
@@ -253,14 +271,22 @@ function TotemPlates:NAME_PLATE_UNIT_REMOVED(nameplate)
 		nameplate = self -- OnHide
 	end
 
-	if ( nameplate.gladdyTotemFrame ) then
-		if ( nameplate.gladdyTotemFrameActive ) then
-			TotemPlates:ToggleTotem(nameplate)
-			nameplate.gladdyTotemFrameActive = nil
+	local totem = nameplate.gladdy
+
+	if ( totem ) then
+		if ( totem.active ) then
+			TotemPlates:ToggleTotem(totem)
+			totem.active = nil
 		end
 
 		TotemPlates:ToggleAddon(nameplate, true)
 	end
+end
+
+function TotemPlates:PLAYER_ENTERING_WORLD()
+	self:UnregisterEvent("PLAYER_ENTERING_WORLD")
+	self:SetFrameStrata("BACKGROUND") -- Prevent icons from overlapping other frames.
+	self:UpdateFrameOnce()
 end
 
 ---------------------------------------------------
@@ -269,26 +295,28 @@ end
 
 ---------------------------------------------------
 
-local function UpdateFrameOnceSettings(...)
-	for i = 1, NAMEPLATE_NUM do
-		local nameplate = select(i, ...)
+local function SettingRefresh(nameplate, ...)
+	if ( nameplate ) then
+		local totem = nameplate.gladdy
 
-		if ( NameplateScanValid(nameplate) and nameplate.gladdyTotemFrameActive ) then
-			if ( TotemPlates:NameplateTypeValid(nameplate) ) then
+		if ( totem ) then
+			if ( Gladdy.db.npTotems and TotemPlates:NameplateTypeValid(totem) ) then
 				if ( nameplate:IsShown() ) then
 					TotemPlates:NAME_PLATE_UNIT_ADDED(nameplate)
-					TotemPlates:SetTotemAlpha(nameplate, nameplate.nametext:GetText())
 				end
 
-				local totemFrame = nameplate.gladdyTotemFrame
-				totemFrame:SetSize(Gladdy.db.npTotemPlatesSize * Gladdy.db.npTotemPlatesWidthFactor, Gladdy.db.npTotemPlatesSize)
-				totemFrame.totemName:SetFont(Gladdy:SMFetch("font", "npTremorFont"), Gladdy.db.npTremorFontSize, "OUTLINE")
-				totemFrame.totemName:SetPoint("TOP", totemFrame, "BOTTOM", Gladdy.db.npTremorFontXOffset, Gladdy.db.npTremorFontYOffset)
-				totemFrame.totemBorder:SetTexture(Gladdy.db.npTotemPlatesBorderStyle)
+				if ( totem ) then
+					totem:SetSize(Gladdy.db.npTotemPlatesSize * Gladdy.db.npTotemPlatesWidthFactor, Gladdy.db.npTotemPlatesSize)
+					totem.totemName:SetFont(Gladdy:SMFetch("font", "npTremorFont"), Gladdy.db.npTremorFontSize, "OUTLINE")
+					totem.totemName:SetPoint("TOP", totem, "BOTTOM", Gladdy.db.npTremorFontXOffset, Gladdy.db.npTremorFontYOffset)
+					totem.totemBorder:SetTexture(Gladdy.db.npTotemPlatesBorderStyle)
+				end
 			else
 				TotemPlates:NAME_PLATE_UNIT_REMOVED(nameplate)
 			end
 		end
+
+		return SettingRefresh(...)
 	end
 end
 
@@ -302,22 +330,21 @@ function TotemPlates:UpdateFrameOnce()
 	end
 
 	if ( Gladdy.db.npTotems ) then
-		self:RegisterEvent("PLAYER_ENTERING_WORLD")
 		self:RegisterEvent("PLAYER_TARGET_CHANGED")
 		self:SetScript("OnUpdate", NameplateHandler)
 		self:SetScript("OnEvent", TotemPlates.OnEvent)
 	else
-		self:UnregisterEvent("PLAYER_ENTERING_WORLD")
 		self:UnregisterEvent("PLAYER_TARGET_CHANGED")
 		self:SetScript("OnUpdate", nil)
 		self:SetScript("OnEvent", nil)
 	end
 
-	-- Update Settings
-	if ( NAMEPLATE_NUM and Gladdy.db.npTotems ) then
-		UpdateFrameOnceSettings(NameplateChildren())
+	if ( NAMEPLATE_THROTTLE_CURRENT ~= NAMEPLATE_LOGIN ) then
+		SettingRefresh(WorldFrame:GetChildren())
 	end
 end
+
+-- TODO: TestOnce()
 
 ---------------------------------------------------
 
@@ -325,17 +352,13 @@ end
 
 ---------------------------------------------------
 
-function TotemPlates:CreateTotemFrame(nameplate)
-	local threatglow, castbar, castbarborder, castbarinterrupt, castbaricon -- Unused
-	nameplate.healthbar, castbar = nameplate:GetChildren()
-	threatglow, nameplate.healthborder, castborder, castinterrupt, casticon, nameplate.highlighttexture, nameplate.nametext, nameplate.leveltext, nameplate.bossicon, nameplate.raidicon, nameplate.mobicon = nameplate:GetRegions()
-
+function TotemPlates:Create(nameplate)
 	local Frame = CreateFrame("Frame")
-	Frame:SetPoint("BOTTOM", nameplate, "TOP", 0, -40)
+	Frame:SetPoint("BOTTOM", nameplate, "TOP", 0, -35)
 	Frame:SetSize(Gladdy.db.npTotemPlatesSize * Gladdy.db.npTotemPlatesWidthFactor, Gladdy.db.npTotemPlatesSize)
 	Frame:SetParent(TotemPlates) -- This prevents parental alpha, since we have custom alpha settings.
 	Frame:Hide()
-	nameplate.gladdyTotemFrame = Frame
+	nameplate.gladdy = Frame
 
 	-- Icon
 	local Icon = Frame:CreateTexture(nil, "BACKGROUND")
@@ -365,6 +388,11 @@ function TotemPlates:CreateTotemFrame(nameplate)
 	Highlight:SetAlpha(0)
 	Frame.selectionHighlight = Highlight
 
+	-- References
+	local threatglow, castbar, castbarborder, castbarinterrupt, castbaricon -- Unused
+	Frame.healthbar, castbar = nameplate:GetChildren()
+	threatglow, Frame.healthborder, castborder, castinterrupt, casticon, Frame.highlighttexture, Frame.nametext, Frame.leveltext, Frame.bossicon, Frame.raidicon, Frame.mobicon = nameplate:GetRegions()
+
 	-- Hooks
 	nameplate:HookScript("OnHide", TotemPlates.NAME_PLATE_UNIT_REMOVED)
 	nameplate:HookScript("OnShow", TotemPlates.NAME_PLATE_UNIT_ADDED)
@@ -378,10 +406,10 @@ end
 
 ---------------------------------------------------
 
-function TotemPlates:NameplateTypeValid(nameplate)
-	if ( nameplate.healthbar ) then
-		local nameplateR, nameplateG, nameplateB = nameplate.healthbar:GetStatusBarColor()
-		local friendly = (nameplateR == 0 and nameplateG > 0.9)
+function TotemPlates:NameplateTypeValid(self)
+	if ( self.healthbar ) then
+		local r, g = self.healthbar:GetStatusBarColor()
+		local friendly = (r == 0 and g > 0.9)
 
 		if ( (Gladdy.db.npTotemsShowFriendly and friendly) or (Gladdy.db.npTotemsShowEnemy and not friendly) ) then
 			return true
@@ -389,73 +417,91 @@ function TotemPlates:NameplateTypeValid(nameplate)
 	end
 end
 
-function TotemPlates:GetAddonFrame(nameplate)
-	-- TODO
-end
-
-function TotemPlates:ToggleTotem(nameplate, show)
+function TotemPlates:ToggleTotem(totem, show)
 	if ( show ) then
-		nameplate.gladdyTotemFrame:Show()
-
-		if ( not nameplate.gladdyTotemFrameActive ) then
-			nameplate:SetScript("OnUpdate", TotemPlates.OnUpdate)
+		totem:Show()
+		if ( not totem.active ) then
+			totem:SetScript("OnUpdate", TotemPlates.OnUpdate)
 		end
 	else
-		nameplate.gladdyTotemFrame:Hide()
-
-		if ( nameplate.gladdyTotemFrameActive ) then
-			nameplate:SetScript("OnUpdate", nil)
+		totem:Hide()
+		if ( totem.active ) then
+			totem:SetScript("OnUpdate", nil)
 		end
 	end
 end
 
-function TotemPlates:ToggleAddon(nameplate, show)
-	-- TODO: Make this work with other addons.
-	if ( show ) then
-		nameplate.healthbar:Show()
-		nameplate.healthborder:Show()
-		nameplate.highlighttexture:SetAlpha(1)
-		nameplate.raidicon:SetAlpha(1)
-		nameplate.nametext:Show()
-		nameplate.leveltext:Show()
+function TotemPlates:GetAddonFrame(nameplate)
+	if ( self.addon == "Kui_Nameplates" ) then
+		return nameplate.kui
 	else
-		nameplate.healthbar:Hide()
-		nameplate.healthborder:Hide()
-		nameplate.highlighttexture:SetAlpha(0)
-		nameplate.mobicon:Hide()
-		nameplate.bossicon:Hide()
-		nameplate.raidicon:SetAlpha(0)
-		nameplate.nametext:Hide()
-		nameplate.leveltext:Hide()
+		return nameplate.gladdy
+	end
+end
+
+function TotemPlates:ToggleAddon(nameplate, show)
+	local addon = TotemPlates:GetAddonFrame(nameplate)
+
+	if ( self.addon == "Kui_Nameplates" ) then
+		if ( show ) then
+			addon.currentAlpha = 1
+			addon.lastAlpha = 0
+			addon.Show = nil
+			addon.DoShow = 1
+		else
+			addon.currentAlpha = 1
+			addon.lastAlpha = 1
+			addon.DoShow = nil
+			addon:Hide()
+			addon.Show = TotemPlates.void
+		end
+	else
+		if ( show ) then
+			addon.healthbar:Show()
+			addon.healthborder:Show()
+			addon.highlighttexture:SetAlpha(1)
+			addon.raidicon:SetAlpha(1)
+			addon.nametext:Show()
+			addon.leveltext:Show()
+		else
+			addon.healthbar:Hide()
+			addon.healthborder:Hide()
+			addon.highlighttexture:SetAlpha(0)
+			addon.mobicon:Hide()
+			addon.bossicon:Hide()
+			addon.raidicon:SetAlpha(0)
+			addon.nametext:Hide()
+			addon.leveltext:Hide()
+		end
 	end
 end
 
 function TotemPlates.OnUpdate(self, elapsed)
 	local nameplateName = self.nametext:GetText()
 
-	if ( self.gladdyTotemFrameActive and (nameplateName == TARGET_CURRENT or UnitName("mouseover") == nameplateName or not TARGET_CURRENT) ) then
-		self.gladdyTotemFrame.selectionHighlight:SetAlpha(.25)
+	if ( self.active and (nameplateName == NAMEPLATE_TARGET or UnitName("mouseover") == nameplateName or not NAMEPLATE_TARGET) ) then
+		self.selectionHighlight:SetAlpha(.25)
 	else
-		self.gladdyTotemFrame.selectionHighlight:SetAlpha(0)
+		self.selectionHighlight:SetAlpha(0)
 	end
 end
 
-function TotemPlates:SetTotemAlpha(nameplate, nameplateText)
-	if ( TARGET_CURRENT ) then
-		if ( TARGET_CURRENT == nameplateText ) then -- is target
+function TotemPlates:SetTotemAlpha(totem, nameplateText)
+	if ( NAMEPLATE_TARGET ) then
+		if ( NAMEPLATE_TARGET == nameplateText ) then -- is target
 			if ( Gladdy.db.npTotemPlatesAlphaAlwaysTargeted ) then
-				nameplate.gladdyTotemFrame:SetAlpha(Gladdy.db.npTotemColors["totem" .. nameplate.gladdyTotemFrameActive.id].alpha)
+				totem:SetAlpha(Gladdy.db.npTotemColors["totem" .. totem.active.id].alpha)
 			else
-				nameplate.gladdyTotemFrame:SetAlpha(1)
+				totem:SetAlpha(1)
 			end
 		else -- is not target
-			nameplate.gladdyTotemFrame:SetAlpha(Gladdy.db.npTotemColors["totem" .. nameplate.gladdyTotemFrameActive.id].alpha)
+			totem:SetAlpha(Gladdy.db.npTotemColors["totem" .. totem.active.id].alpha)
 		end
 	else -- no target
 		if ( Gladdy.db.npTotemPlatesAlphaAlways ) then
-			nameplate.gladdyTotemFrame:SetAlpha(Gladdy.db.npTotemColors["totem" .. nameplate.gladdyTotemFrameActive.id].alpha)
+			totem:SetAlpha(Gladdy.db.npTotemColors["totem" .. totem.active.id].alpha)
 		else
-			nameplate.gladdyTotemFrame:SetAlpha(0.95)
+			totem:SetAlpha(0.95)
 		end
 	end
 end
