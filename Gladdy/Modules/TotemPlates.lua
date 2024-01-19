@@ -342,10 +342,8 @@ function TotemPlates:UpdateFrameOnce()
 	if ( NAMEPLATE_THROTTLE_CURRENT ~= NAMEPLATE_LOGIN ) then
 		SettingRefresh(WorldFrame:GetChildren())
 
-		if ( self.testFrame ) then
-			if ( self.testFrame:IsShown() ) then
-				TotemPlates:TestOnce()
-			end
+		if ( self.testFrame and self.testFrame:IsShown() ) then
+			TotemPlates:TestOnce()
 		end
 	end
 end
