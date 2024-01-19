@@ -178,8 +178,8 @@ end
 
 local function NameplateScan(nameplate, ...)
 	if ( nameplate ) then
-		if ( (not nameplate.gladdy) and NameplateScanValid(nameplate) ) then
-			TotemPlates:Create(nameplate)
+		if ( (not nameplate.gladdyTotemFrame) and NameplateScanValid(nameplate) ) then
+			TotemPlates:CreateTotemFrame(nameplate)
 		end
 
 		return NameplateScan(...)
@@ -209,7 +209,7 @@ end
 
 local function PLAYER_TARGET_CHANGED_UPDATE(nameplate, ...)
 	if ( nameplate ) then
-		local totem = nameplate.gladdy
+		local totem = nameplate.gladdyTotemFrame
 
 		if ( totem and totem.active ) then
 			TotemPlates:SetTotemAlpha(totem, totem.nametext:GetText())
@@ -233,19 +233,19 @@ function TotemPlates:NAME_PLATE_UNIT_ADDED(nameplate)
 			nameplate = self -- OnShow
 		end
 
-		local totem = nameplate.gladdy
+		local totem = nameplate.gladdyTotemFrame
 		if ( totem ) then
 			local nameplateText = totem.nametext:GetText()
 			local totemData = totemNameTotemData[nameplateText]
 
 			if ( totemData ) then
 				if ( TotemPlates:NameplateTypeValid(totem) ) then
-					local Totem = Gladdy.db.npTotemColors["totem" .. totemData.id]
+					local totemInfo = Gladdy.db.npTotemColors["totem" .. totemData.id]
 
-					if ( Totem.enabled ) then
+					if ( totemInfo.enabled ) then
 						totem.totemIcon:SetTexture(totemData.texture)
-						totem.totemBorder:SetVertexColor(Totem.color.r, Totem.color.g, Totem.color.b, Totem.color.a)
-						totem.totemName:SetText(Totem.customText or "")
+						totem.totemBorder:SetVertexColor(totemInfo.color.r, totemInfo.color.g, totemInfo.color.b, totemInfo.color.a)
+						totem.totemName:SetText(totemInfo.customText or "")
 
 						TotemPlates:ToggleTotem(totem, true)
 						TotemPlates:ToggleAddon(nameplate)
@@ -271,7 +271,7 @@ function TotemPlates:NAME_PLATE_UNIT_REMOVED(nameplate)
 		nameplate = self -- OnHide
 	end
 
-	local totem = nameplate.gladdy
+	local totem = nameplate.gladdyTotemFrame
 
 	if ( totem ) then
 		if ( totem.active ) then
@@ -297,7 +297,7 @@ end
 
 local function SettingRefresh(nameplate, ...)
 	if ( nameplate ) then
-		local totem = nameplate.gladdy
+		local totem = nameplate.gladdyTotemFrame
 
 		if ( totem ) then
 			if ( Gladdy.db.npTotems and TotemPlates:NameplateTypeValid(totem) ) then
@@ -341,10 +341,14 @@ function TotemPlates:UpdateFrameOnce()
 
 	if ( NAMEPLATE_THROTTLE_CURRENT ~= NAMEPLATE_LOGIN ) then
 		SettingRefresh(WorldFrame:GetChildren())
+
+		if ( self.testFrame ) then
+			if ( self.testFrame:IsShown() ) then
+				TotemPlates:TestOnce()
+			end
+		end
 	end
 end
-
--- TODO: TestOnce()
 
 ---------------------------------------------------
 
@@ -352,12 +356,12 @@ end
 
 ---------------------------------------------------
 
-function TotemPlates:Create(nameplate)
+function TotemPlates:CreateTotemFrame(nameplate, test)
 	local Frame = CreateFrame("Frame", nil, WorldFrame) -- Parent prevents parental alpha.
 	Frame:SetPoint("BOTTOM", nameplate, "TOP", 0, -35)
 	Frame:SetSize(Gladdy.db.npTotemPlatesSize * Gladdy.db.npTotemPlatesWidthFactor, Gladdy.db.npTotemPlatesSize)
 	Frame:Hide()
-	nameplate.gladdy = Frame
+	nameplate.gladdyTotemFrame = Frame
 
 	-- Icon
 	local Icon = Frame:CreateTexture(nil, "BACKGROUND")
@@ -378,25 +382,27 @@ function TotemPlates:Create(nameplate)
 	Name:SetPoint("TOP", Frame, "BOTTOM", Gladdy.db.npTremorFontXOffset, Gladdy.db.npTremorFontYOffset)
 	Frame.totemName = Name
 
-	-- Highlight
-	local Highlight = Frame:CreateTexture(nil, "OVERLAY")
-	Highlight:SetTexture("Interface/TargetingFrame/UI-TargetingFrame-BarFill")
-	Highlight:SetPoint("TOPLEFT", Frame, "TOPLEFT", Gladdy.db.npTotemPlatesSize/16, -Gladdy.db.npTotemPlatesSize/16)
-	Highlight:SetPoint("BOTTOMRIGHT", Frame, "BOTTOMRIGHT", -Gladdy.db.npTotemPlatesSize/16, Gladdy.db.npTotemPlatesSize/16)
-	Highlight:SetBlendMode("ADD")
-	Highlight:SetAlpha(0)
-	Frame.selectionHighlight = Highlight
+	if ( not test ) then
+		-- Highlight
+		local Highlight = Frame:CreateTexture(nil, "OVERLAY")
+		Highlight:SetTexture("Interface/TargetingFrame/UI-TargetingFrame-BarFill")
+		Highlight:SetPoint("TOPLEFT", Frame, "TOPLEFT", Gladdy.db.npTotemPlatesSize/16, -Gladdy.db.npTotemPlatesSize/16)
+		Highlight:SetPoint("BOTTOMRIGHT", Frame, "BOTTOMRIGHT", -Gladdy.db.npTotemPlatesSize/16, Gladdy.db.npTotemPlatesSize/16)
+		Highlight:SetBlendMode("ADD")
+		Highlight:SetAlpha(0)
+		Frame.selectionHighlight = Highlight
 
-	-- References
-	local threatglow, castbar, castbarborder, castbarinterrupt, castbaricon -- Unused
-	Frame.healthbar, castbar = nameplate:GetChildren()
-	threatglow, Frame.healthborder, castborder, castinterrupt, casticon, Frame.highlighttexture, Frame.nametext, Frame.leveltext, Frame.bossicon, Frame.raidicon, Frame.mobicon = nameplate:GetRegions()
+		-- References
+		local threatglow, castbar, castbarborder, castbarinterrupt, castbaricon -- Unused
+		Frame.healthbar, castbar = nameplate:GetChildren()
+		threatglow, Frame.healthborder, castborder, castinterrupt, casticon, Frame.highlighttexture, Frame.nametext, Frame.leveltext, Frame.bossicon, Frame.raidicon, Frame.mobicon = nameplate:GetRegions()
 
-	-- Hooks
-	nameplate:HookScript("OnHide", TotemPlates.NAME_PLATE_UNIT_REMOVED)
-	nameplate:HookScript("OnShow", TotemPlates.NAME_PLATE_UNIT_ADDED)
+		-- Hooks
+		nameplate:HookScript("OnHide", TotemPlates.NAME_PLATE_UNIT_REMOVED)
+		nameplate:HookScript("OnShow", TotemPlates.NAME_PLATE_UNIT_ADDED)
 
-	self:NAME_PLATE_UNIT_ADDED(nameplate)
+		self:NAME_PLATE_UNIT_ADDED(nameplate)
+	end
 end
 
 ---------------------------------------------------
@@ -434,7 +440,7 @@ function TotemPlates:GetAddonFrame(nameplate)
 	if ( self.addon == "Kui_Nameplates" ) then
 		return nameplate.kui
 	else
-		return nameplate.gladdy
+		return nameplate.gladdyTotemFrame
 	end
 end
 
@@ -504,6 +510,54 @@ function TotemPlates:SetTotemAlpha(totem, nameplateText)
 		end
 	end
 end
+
+---------------------------------------------------
+
+-- Test
+
+---------------------------------------------------
+
+function TotemPlates:TestOnce()
+	local test = self.testFrame
+
+	if ( Gladdy.db.npTotems ) then
+		if ( not test ) then
+			test = CreateFrame("Frame")
+			test:SetSize(1, 32)
+			test:SetPoint("CENTER", UIParent, "CENTER", 0, -175)
+			self.testFrame = test
+
+			self:CreateTotemFrame(test, true)
+
+			local totem = test.gladdyTotemFrame
+			totem:SetParent(test)
+			totem.totemIcon:SetTexture(totemData["tremor totem"].texture)
+			totem.totemName:SetText("Gladdy: Totem Plates")
+			totem:Show()
+		end
+
+		local totem = test.gladdyTotemFrame
+		local totemInfo = Gladdy.db.npTotemColors["totem" .. totemData["tremor totem"].id]
+
+		totem:SetSize(Gladdy.db.npTotemPlatesSize * Gladdy.db.npTotemPlatesWidthFactor, Gladdy.db.npTotemPlatesSize)
+		totem.totemName:SetFont(Gladdy:SMFetch("font", "npTremorFont"), Gladdy.db.npTremorFontSize, "OUTLINE")
+		totem.totemName:SetPoint("TOP", totem, "BOTTOM", Gladdy.db.npTremorFontXOffset, Gladdy.db.npTremorFontYOffset)
+		totem.totemBorder:SetTexture(Gladdy.db.npTotemPlatesBorderStyle)
+		totem.totemBorder:SetVertexColor(totemInfo.color.r, totemInfo.color.g, totemInfo.color.b, totemInfo.color.a)
+
+		test:Show()
+	elseif ( test ) then
+		test:Hide()
+	end
+end
+
+function TotemPlates:Reset()
+	local test = self.testFrame
+	if ( test ) then
+		test:Hide()
+	end
+end
+
 
 ---------------------------------------------------
 
