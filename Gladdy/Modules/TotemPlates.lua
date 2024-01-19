@@ -353,10 +353,9 @@ end
 ---------------------------------------------------
 
 function TotemPlates:Create(nameplate)
-	local Frame = CreateFrame("Frame")
+	local Frame = CreateFrame("Frame", nil, WorldFrame) -- Parent prevents parental alpha.
 	Frame:SetPoint("BOTTOM", nameplate, "TOP", 0, -35)
 	Frame:SetSize(Gladdy.db.npTotemPlatesSize * Gladdy.db.npTotemPlatesWidthFactor, Gladdy.db.npTotemPlatesSize)
-	Frame:SetParent(TotemPlates) -- This prevents parental alpha, since we have custom alpha settings.
 	Frame:Hide()
 	nameplate.gladdy = Frame
 
