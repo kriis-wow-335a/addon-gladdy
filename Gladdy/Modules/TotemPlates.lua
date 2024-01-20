@@ -152,7 +152,6 @@ function TotemPlates:Initialize()
 	if ( IsAddOnLoaded("Kui_Nameplates") ) then
 		self.addon = "Kui_Nameplates"
 	elseif ( IsAddOnLoaded("TidyPlates") ) then
-		print("TIDY ER UP")
 		self.addon = "TidyPlates"
 	elseif ( IsAddOnLoaded("ElvUI") ) then
 		local E = unpack(ElvUI)
