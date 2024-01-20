@@ -151,6 +151,9 @@ end
 function TotemPlates:Initialize()
 	if ( IsAddOnLoaded("Kui_Nameplates") ) then
 		self.addon = "Kui_Nameplates"
+	elseif ( IsAddOnLoaded("TidyPlates") ) then
+		print("TIDY ER UP")
+		self.addon = "TidyPlates"
 	elseif ( IsAddOnLoaded("ElvUI") ) then
 		local E = unpack(ElvUI)
 		if ( E.private.nameplates.enable ) then
@@ -437,6 +440,8 @@ end
 function TotemPlates:GetAddonFrame(nameplate)
 	if ( self.addon == "Kui_Nameplates" ) then
 		return nameplate.kui
+	elseif ( self.addon == "TidyPlates" ) then
+		return nameplate.extended
 	else
 		return nameplate.gladdyTotemFrame
 	end
@@ -445,18 +450,30 @@ end
 function TotemPlates:ToggleAddon(nameplate, show)
 	local addon = TotemPlates:GetAddonFrame(nameplate)
 
-	if ( self.addon == "Kui_Nameplates" ) then
-		if ( show ) then
-			addon.currentAlpha = 1
-			addon.lastAlpha = 0
-			addon.Show = nil
-			addon.DoShow = 1
-		else
-			addon.currentAlpha = 1
-			addon.lastAlpha = 1
-			addon.DoShow = nil
-			addon:Hide()
-			addon.Show = TotemPlates.void
+	if ( self.addon ) then
+		if ( addon ) then
+			local isKui = self.addon == "Kui_Nameplates"
+
+			if ( show ) then
+				addon.Show = nil
+
+				if ( isKui ) then
+					addon.currentAlpha = 1
+					addon.lastAlpha = 0
+					addon.DoShow = 1
+				else
+					addon:Show()
+				end
+			else
+				if ( isKui ) then
+					addon.currentAlpha = 1
+					addon.lastAlpha = 1
+					addon.DoShow = nil
+				end
+
+				addon:Hide()
+				addon.Show = TotemPlates.void
+			end
 		end
 	else
 		if ( show ) then
