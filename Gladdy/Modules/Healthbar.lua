@@ -119,8 +119,9 @@ end
 
 function Healthbar.OnEvent(self, event, unit)
     if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
-    	local isDead = UnitExists(unit) and UnitIsDeadOrGhost(unit) and not Gladdy:isFeignDeath(unit)
-        if isDead then
+        if ( not UnitExists(unit) ) then
+            return
+        elseif ( UnitIsDeadOrGhost(unit) and not Gladdy:isFeignDeath(unit) ) then
             Gladdy:SendMessage("UNIT_DEATH", unit)
             return
         end
