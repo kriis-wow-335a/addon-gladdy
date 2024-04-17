@@ -206,6 +206,7 @@ Gladdy.exceptionNames = {
     [19971] = select(1, GetSpellInfo(27010)) .. " " .. select(1, GetSpellInfo(16689)),
     [27010] = select(1, GetSpellInfo(27010)) .. " " .. select(1, GetSpellInfo(16689)),
     [53312] = select(1, GetSpellInfo(27010)) .. " " .. select(1, GetSpellInfo(16689)),
+    [64058] = select(1, GetSpellInfo(64058)) .. " Disarm", -- Psychic Horror Disarm
 }
 
 local dispelTypeColors = {}

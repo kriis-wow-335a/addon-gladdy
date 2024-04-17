@@ -318,6 +318,11 @@ local importantAuras = {
 		priority = 30,
 		spellID = 23694,
 	},
+	[GetSpellInfo(58373)] = { -- Glyph of Hamstring
+		track = AURA_TYPE_DEBUFF,
+		priority = 30,
+		spellID = 58373,
+	},
 	[GetSpellInfo(4167)] = { -- Web (Hunter Pet)
 		track = AURA_TYPE_DEBUFF,
 		priority = 30,
@@ -327,6 +332,31 @@ local importantAuras = {
 		track = AURA_TYPE_DEBUFF,
 		priority = 30,
 		spellID = 47168,
+	},
+	[GetSpellInfo(64695)] = { -- Earthgrab (Totem)
+		track = AURA_TYPE_DEBUFF,
+		priority = 30,
+		spellID = 64695,
+	},
+	[GetSpellInfo(48999)] = { -- Counterattack
+		track = AURA_TYPE_DEBUFF,
+		priority = 30,
+		spellID = 48999,
+	},
+	[GetSpellInfo(64804)] = { -- Entrapment
+		track = AURA_TYPE_DEBUFF,
+		priority = 30,
+		spellID = 64804,
+	},
+	[GetSpellInfo(53548)] = { -- Pin (Hunter Pet)
+		track = AURA_TYPE_DEBUFF,
+		priority = 30,
+		spellID = 53548,
+	},
+	[GetSpellInfo(55509)] = { -- Venom Web Spray (Hunter Pet)
+		track = AURA_TYPE_DEBUFF,
+		priority = 30,
+		spellID = 55509,
 	},
 
 	--- Stuns and incapacitates
@@ -453,6 +483,11 @@ local importantAuras = {
 		priority = 40,
 		spellID = 31661,
 	},
+	[GetSpellInfo(17308)] = { -- Stun (Paladin Seal) - 20170
+		track = AURA_TYPE_DEBUFF,
+		priority = 40,
+		spellID = 17308,
+	},
 
 	--- Silences
 	[GetSpellInfo(18469)] = { -- Improved Counterspell
@@ -528,8 +563,9 @@ local importantAuras = {
 		priority = 20,
 		spellID = 53359,
 	},
-	[GetSpellInfo(64058)] = { -- Psychic Horror Disarm
+	[select(1, GetSpellInfo(64058)) .. " Disarm"] = { -- Psychic Horror Disarm
 		track = AURA_TYPE_DEBUFF,
+		altName = select(1, GetSpellInfo(64058)) .. " Disarm",
 		priority = 20,
 		spellID = 64058,
 	},
@@ -627,6 +663,11 @@ local importantAuras = {
 	},
 
 	--- Turtling abilities
+	[GetSpellInfo(2565)] = { -- Shield Block
+		track = AURA_TYPE_BUFF,
+		priority = 24,
+		spellID = 2565,
+	},
 	[GetSpellInfo(871)] = { -- Shield Wall
 		track = AURA_TYPE_BUFF,
 		priority = 25,
