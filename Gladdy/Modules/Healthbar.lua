@@ -118,25 +118,26 @@ function Healthbar:CreateFrame(unit)
 end
 
 function Healthbar.OnEvent(self, event, unit)
-    if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
-        if ( not UnitExists(unit) ) then
-            return
-        elseif ( UnitIsDeadOrGhost(unit) and not Gladdy:isFeignDeath(unit) ) then
-            Gladdy:SendMessage("UNIT_DEATH", unit)
-            return
+    local exist = UnitExists(unit)
+    if exist then
+        if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
+            if ( UnitIsDeadOrGhost(unit) and not Gladdy:isFeignDeath(unit) ) then
+                Gladdy:SendMessage("UNIT_DEATH", unit)
+                return
+            end
+            local health = UnitHealth(unit)
+            local healthMax = UnitHealthMax(unit)
+            self.hp:SetMinMaxValues(0, healthMax)
+            self.hp:SetValue(health)
+            self.hp.current = health
+            self.hp.max = healthMax
+            Healthbar:SetText(unit, health, healthMax)
+            Healthbar:SetHealthStatusBarColor(unit, self.hp.current, self.hp.max)
+        elseif event == "UNIT_NAME_UPDATE" then
+            local name = UnitName(unit)
+            Gladdy.buttons[unit].name = name
+            Healthbar:SetText(unit, self.hp.current, self.hp.max)
         end
-        local health = UnitHealth(unit)
-        local healthMax = UnitHealthMax(unit)
-        self.hp:SetMinMaxValues(0, healthMax)
-        self.hp:SetValue(health)
-        self.hp.current = health
-        self.hp.max = healthMax
-        Healthbar:SetText(unit, health, healthMax)
-        Healthbar:SetHealthStatusBarColor(unit, self.hp.current, self.hp.max)
-    elseif event == "UNIT_NAME_UPDATE" then
-        local name = UnitName(unit)
-        Gladdy.buttons[unit].name = name
-        Healthbar:SetText(unit, self.hp.current, self.hp.max)
     end
     if not Gladdy.buttons[unit].class then
         Gladdy:SpotEnemy(unit, true)
