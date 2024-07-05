@@ -1,14 +1,13 @@
 local select, pairs, tremove, tinsert, format, strsplit, tonumber, ipairs = select, pairs, tremove, tinsert, format, strsplit, tonumber, ipairs
 local Gladdy = LibStub("Gladdy")
 local L = Gladdy.L
-local UnitName, GetSpellInfo, CreateFrame, WorldFrame = UnitName, GetSpellInfo, CreateFrame, WorldFrame
+local UnitName, GetSpellInfo, CreateFrame, WorldFrame, C_Timer_Tick = UnitName, GetSpellInfo, CreateFrame, WorldFrame, C_Timer.NewTicker
 local totemData, totemNameTotemData = Gladdy:GetTotemData()
 
-local NAMEPLATE_LOGIN = -.4 -- Delay processing all nameplates on initial load.
-local NAMEPLATE_THROTTLE = .5 -- .04 = instant
-local NAMEPLATE_THROTTLE_CURRENT = NAMEPLATE_LOGIN
+local NAMEPLATE_TIMER
+local NAMEPLATE_THROTTLE = .5
 local NAMEPLATE_NUM = 0
-local NAMEPLATE_NUM_PREVIOUS = 0
+local NAMEPLATE_NUM_PREVIOUS = 1
 local NAMEPLATE_TARGET
 
 ---------------------------------------------------
@@ -178,29 +177,22 @@ local function NameplateScanValid(self)
 	end
 end
 
-local function NameplateScan(nameplate, ...)
-	if ( nameplate ) then
-		if ( (not nameplate.gladdyTotemFrame) and NameplateScanValid(nameplate) ) then
+local function NameplateScan(...)
+	for i=NAMEPLATE_NUM_PREVIOUS,NAMEPLATE_NUM do
+		local nameplate = select(i, ...)
+		if ( not nameplate.gladdyTotemFrame and NameplateScanValid(nameplate) ) then
 			TotemPlates:CreateTotemFrame(nameplate)
 		end
-
-		return NameplateScan(...)
 	end
 end
 
-local function NameplateHandler(self, elapsed)
-	if ( NAMEPLATE_THROTTLE_CURRENT > NAMEPLATE_THROTTLE ) then
-		NAMEPLATE_NUM = WorldFrame:GetNumChildren()
+local function NameplateHandler()
+	NAMEPLATE_NUM = WorldFrame:GetNumChildren()
 
-		if ( NAMEPLATE_NUM ~= NAMEPLATE_NUM_PREVIOUS ) then
-			NameplateScan(WorldFrame:GetChildren())
-			NAMEPLATE_NUM_PREVIOUS = NAMEPLATE_NUM
-		end
-
-		NAMEPLATE_THROTTLE_CURRENT = 0
+	if ( NAMEPLATE_NUM ~= NAMEPLATE_NUM_PREVIOUS ) then
+		NameplateScan(WorldFrame:GetChildren())
+		NAMEPLATE_NUM_PREVIOUS = NAMEPLATE_NUM
 	end
-
-	NAMEPLATE_THROTTLE_CURRENT = NAMEPLATE_THROTTLE_CURRENT + elapsed
 end
 
 ---------------------------------------------------
@@ -297,28 +289,26 @@ end
 
 ---------------------------------------------------
 
-local function SettingRefresh(nameplate, ...)
+local function SettingRefresh(enabled, nameplate, ...)
 	if ( nameplate ) then
 		local totem = nameplate.gladdyTotemFrame
 
 		if ( totem ) then
-			if ( Gladdy.db.npTotems and TotemPlates:NameplateTypeValid(totem) ) then
+			if ( enabled and TotemPlates:NameplateTypeValid(totem) ) then
 				if ( nameplate:IsShown() ) then
 					TotemPlates:NAME_PLATE_UNIT_ADDED(nameplate)
 				end
 
-				if ( totem ) then
-					totem:SetSize(Gladdy.db.npTotemPlatesSize * Gladdy.db.npTotemPlatesWidthFactor, Gladdy.db.npTotemPlatesSize)
-					totem.totemName:SetFont(Gladdy:SMFetch("font", "npTremorFont"), Gladdy.db.npTremorFontSize, "OUTLINE")
-					totem.totemName:SetPoint("TOP", totem, "BOTTOM", Gladdy.db.npTremorFontXOffset, Gladdy.db.npTremorFontYOffset)
-					totem.totemBorder:SetTexture(Gladdy.db.npTotemPlatesBorderStyle)
-				end
+				totem:SetSize(Gladdy.db.npTotemPlatesSize * Gladdy.db.npTotemPlatesWidthFactor, Gladdy.db.npTotemPlatesSize)
+				totem.totemName:SetFont(Gladdy:SMFetch("font", "npTremorFont"), Gladdy.db.npTremorFontSize, "OUTLINE")
+				totem.totemName:SetPoint("TOP", totem, "BOTTOM", Gladdy.db.npTremorFontXOffset, Gladdy.db.npTremorFontYOffset)
+				totem.totemBorder:SetTexture(Gladdy.db.npTotemPlatesBorderStyle)
 			else
 				TotemPlates:NAME_PLATE_UNIT_REMOVED(nameplate)
 			end
 		end
 
-		return SettingRefresh(...)
+		return SettingRefresh(enabled, ...)
 	end
 end
 
@@ -333,16 +323,23 @@ function TotemPlates:UpdateFrameOnce()
 
 	if ( Gladdy.db.npTotems ) then
 		self:RegisterEvent("PLAYER_TARGET_CHANGED")
-		self:SetScript("OnUpdate", NameplateHandler)
 		self:SetScript("OnEvent", TotemPlates.OnEvent)
+
+		if ( not NAMEPLATE_TIMER ) then
+			NAMEPLATE_TIMER = C_Timer_Tick(NAMEPLATE_THROTTLE, NameplateHandler)
+		end
 	else
 		self:UnregisterEvent("PLAYER_TARGET_CHANGED")
-		self:SetScript("OnUpdate", nil)
 		self:SetScript("OnEvent", nil)
+
+		if ( NAMEPLATE_TIMER ) then
+			NAMEPLATE_TIMER:Cancel()
+			NAMEPLATE_TIMER = nil
+		end
 	end
 
-	if ( NAMEPLATE_THROTTLE_CURRENT ~= NAMEPLATE_LOGIN ) then
-		SettingRefresh(WorldFrame:GetChildren())
+	if ( NAMEPLATE_NUM ~= 0 ) then
+		SettingRefresh(Gladdy.db.npTotems, WorldFrame:GetChildren())
 
 		if ( self.testFrame and self.testFrame:IsShown() ) then
 			TotemPlates:TestOnce()
@@ -535,6 +532,8 @@ function TotemPlates:TestOnce()
 	local test = self.testFrame
 
 	if ( Gladdy.db.npTotems ) then
+		local totem
+
 		if ( not test ) then
 			test = CreateFrame("Frame")
 			test:SetSize(1, 32)
@@ -543,14 +542,14 @@ function TotemPlates:TestOnce()
 
 			self:CreateTotemFrame(test, true)
 
-			local totem = test.gladdyTotemFrame
+			totem = test.gladdyTotemFrame
 			totem:SetParent(test)
 			totem.totemIcon:SetTexture(totemData["tremor totem"].texture)
 			totem.totemName:SetText("Gladdy: Totem Plates")
 			totem:Show()
 		end
 
-		local totem = test.gladdyTotemFrame
+		totem = test.gladdyTotemFrame
 		local totemInfo = Gladdy.db.npTotemColors["totem" .. totemData["tremor totem"].id]
 
 		totem:SetSize(Gladdy.db.npTotemPlatesSize * Gladdy.db.npTotemPlatesWidthFactor, Gladdy.db.npTotemPlatesSize)

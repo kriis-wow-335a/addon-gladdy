@@ -1,5 +1,6 @@
 local str_find, pairs = string.find, pairs
 local CreateFrame = CreateFrame
+local RaidBossEmoteFrame = RaidBossEmoteFrame
 
 local Gladdy = LibStub("Gladdy")
 local L = Gladdy.L
@@ -16,7 +17,6 @@ end
 
 function ACDFrame:Initialize()
     self.locale = Gladdy:GetArenaTimer()
-    self.countdown = -1
     self.texturePath = "Interface\\AddOns\\Gladdy\\Images\\Countdown\\";
 
     local ACDNumFrame = CreateFrame("Frame", "ACDNumFrame", UIParent)
@@ -94,7 +94,7 @@ function ACDFrame:CreateTicker(countdown)
     if self.ticker and not self.ticker:IsCancelled() then
         self.ticker:Cancel()
     end
-    self.ticker = C_Timer.NewTicker(1, ACDFrame.Ticker)
+    self.ticker = C_Timer.NewTicker(1, ACDFrame.Ticker) -- .98?
 end
 
 function ACDFrame.Ticker()
@@ -122,8 +122,8 @@ function ACDFrame.Ticker()
             self.ACDNumFrame:SetScale(1.0)
         else
             ACDFrame:HideAll()
-            if (self.countdown and self.countdown < -1) then
-                self.ticker:Cancel()
+            if (self.countdown) then
+                ACDFrame:Reset()
             end
         end
         self.countdown = self.countdown and self.countdown - 1
@@ -133,9 +133,10 @@ function ACDFrame.Ticker()
 end
 
 function ACDFrame:JOINED_ARENA()
-    if Gladdy.db.countdown then
+    if Gladdy.db.countdown and not self.countdown then
         self:CreateTicker(nil)
         self:RegisterEvent("CHAT_MSG_BG_SYSTEM_NEUTRAL")
+        RaidBossEmoteFrame:UnregisterEvent("CHAT_MSG_RAID_BOSS_EMOTE")
     end
 end
 
@@ -145,17 +146,18 @@ function ACDFrame:Reset()
     end
     self.countdown = nil
     self:UnregisterEvent("CHAT_MSG_BG_SYSTEM_NEUTRAL")
+    RaidBossEmoteFrame:RegisterEvent("CHAT_MSG_RAID_BOSS_EMOTE")
     ACDFrame:HideAll()
 end
 
 function ACDFrame:ENEMY_SPOTTED()
-    if not Gladdy.frame.testing then
+    if not Gladdy.frame.testing and (self.countdown and self.countdown > 0) then
         ACDFrame:Reset()
     end
 end
 
 function ACDFrame:UNIT_SPEC()
-    if not Gladdy.frame.testing then
+    if not Gladdy.frame.testing and (self.countdown and self.countdown > 0) then
         ACDFrame:Reset()
     end
 end
