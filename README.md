@@ -1,5 +1,5 @@
-# Gladdy for WotLK (3.3.5a - Private Server)
-**`The most powerful arena addon for WoW, backported for WotLK 3.3.5a private servers.`**
+# Gladdy for 3.3.5a client (WotLK, TBC)
+**`The most powerful arena addon for WoW, backported for 3.3.5a client private servers.`**
 
 <img src="https://i.imgur.com/zWXfMNU.png" width="50%">
 
