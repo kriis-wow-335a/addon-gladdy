@@ -1,6 +1,6 @@
 ## Interface: 30300
 ## Title: Gladdy
-## Version: 2.45-Release
+## Version: 2.46-Release
 ## Notes: The most powerful arena AddOn for WoW 3.3.5
 ## Author: XiconQoo, DnB_Junkee, Knall, Tsoukie
 ## SavedVariables: GladdyXZ
