@@ -36,7 +36,6 @@ function Pets:Initialize()
         self:RegisterMessage("PET_SPOTTED")
         self:RegisterMessage("PET_DESTROYED")
         self:RegisterMessage("PET_STEALTH")
-        self:RegisterMessage("ENEMY_SPOTTED")
     end
 end
 
@@ -46,8 +45,6 @@ function Pets:UpdateFrameOnce()
         self:RegisterMessage("PET_SPOTTED")
         self:RegisterMessage("PET_DESTROYED")
         self:RegisterMessage("PET_STEALTH")
-        self:RegisterMessage("ENEMY_SPOTTED")
-        self:RegisterMessage("UNIT_DEATH")
     else
         self:UnregisterAllMessages()
     end
@@ -64,15 +61,26 @@ function Pets:JOINED_ARENA()
     end
     if Gladdy.db.petEnabled then
         self:RegisterEvent("UNIT_PET")
+        self:RegisterEvent("UNIT_PORTRAIT_UPDATE")
         self:SetScript("OnEvent", function(_, event, unitId)
             if event == "UNIT_PET" then
-                local unit = Gladdy.guids[UnitGUID(unitId)]
-                if unit then
-                    Pets:CheckUnitPet(unit)
+                Pets:CheckUnitPet(unitId)
+            elseif event == "UNIT_PORTRAIT_UPDATE" then
+                local petFrame = self.frames[unitId]
+                if petFrame then
+                    SetPortraitTexture(petFrame.healthBar.portrait, unitId)
                 end
             end
         end)
     end
+end
+
+local function PetHealthOnUpdate(self)
+    local health = UnitHealth(self.unit)
+    local healthMax = UnitHealthMax(self.unit)
+    self.hp:SetMinMaxValues(0, healthMax)
+    self.hp:SetValue(health)
+    Pets:SetHealthText(self, health, healthMax)
 end
 
 function Pets:ResetUnit(unitId)
@@ -85,60 +93,48 @@ function Pets:ResetUnit(unitId)
     petFrame.healthBar:SetScript("OnUpdate", nil)
     petFrame.healthBar.portrait:SetTexture(nil)
     self:UnregisterEvent("UNIT_PET")
+    self:UnregisterEvent("UNIT_PORTRAIT_UPDATE")
 end
 
 function Pets:PET_SPOTTED(unit)
-    Gladdy.guids[UnitGUID(unit)] = unit
     if Gladdy.db.petEnabled then
-        self.frames[unit].healthBar:SetAlpha(1)
-        self.frames[unit].healthBar.hp:SetStatusBarColor(Gladdy:SetColor(Gladdy.db.petHealthBarColor))
-        self.frames[unit].healthBar:SetScript("OnUpdate", function(self)
-            self.hp:SetValue(UnitHealth(self.unit))
-            Pets:SetHealthText(self, UnitHealth(unit), UnitHealthMax(unit))
-        end)
+        self:CheckUnitPet(unit, false)
     end
-    --Gladdy:Print(self.frames[unit].healthBar:GetAlpha())
 end
 
 function Pets:PET_DESTROYED(unit)
-    if Gladdy.db.petEnabled and self.frames[unit] then
-        self.frames[unit].healthBar:SetAlpha(0)
-        self.frames[unit].healthBar:SetScript("OnUpdate", nil)
+    if Gladdy.db.petEnabled then
+        self:CheckUnitPet(unit, false)
     end
-end
-
-function Pets:UNIT_DEATH(unit)
-    self:PET_DESTROYED(unit)
 end
 
 function Pets:PET_STEALTH(unit)
     if Gladdy.db.petEnabled then
-        self.frames[unit].healthBar.hp:SetStatusBarColor(0.66, 0.66, 0.66, 1)
+        local healthBar = self.frames[unit].healthBar
+        healthBar.hp:SetStatusBarColor(0.66, 0.66, 0.66, 1)
+        healthBar:SetScript("OnUpdate", nil)
     end
 end
 
-function Pets:ENEMY_SPOTTED(unit)
-    if Gladdy.db.petEnabled then
-        self:CheckUnitPet(unit)
-    end
-end
-
-function Pets:CheckUnitPet(unitId)
-    local unit = string_gsub(unitId, "%d$", "pet%1")
+function Pets:CheckUnitPet(unitId, owner)
+    local unit = owner == false and unitId or string_gsub(unitId, "%d$", "pet%1")
     local petFrame = self.frames[unit]
     if (not petFrame) then
         return
     end
-    if ( UnitGUID(unit)) then
+    local guid = UnitGUID(unit)
+    if guid then
+        Gladdy.guids[guid] = unit
+
+        local health = UnitHealth(unit)
+        local healthMax = UnitHealthMax(unit)
         petFrame.healthBar:SetAlpha(1)
-        petFrame.healthBar.hp:SetMinMaxValues(0, UnitHealthMax(unit))
-        petFrame.healthBar.hp:SetValue(UnitHealth(unit))
-        Pets:SetHealthText(petFrame.healthBar, UnitHealth(unit), UnitHealthMax(unit))
+        petFrame.healthBar.hp:SetMinMaxValues(0, healthMax)
+        petFrame.healthBar.hp:SetValue(health)
+        Pets:SetHealthText(petFrame.healthBar, health, healthMax)
         SetPortraitTexture(petFrame.healthBar.portrait, unit)
-        petFrame.healthBar:SetScript("OnUpdate", function(self)
-            self.hp:SetValue(UnitHealth(self.unit))
-            Pets:SetHealthText(self, UnitHealth(unit), UnitHealthMax(unit))
-        end)
+        petFrame.healthBar.hp:SetStatusBarColor(Gladdy:SetColor(Gladdy.db.petHealthBarColor))
+        petFrame.healthBar:SetScript("OnUpdate", PetHealthOnUpdate)
     else
         petFrame.healthBar:SetAlpha(0)
         petFrame.healthBar:SetScript("OnUpdate", nil)
@@ -193,12 +189,10 @@ function Pets:CreateFrame(unitId)
     healthBar.portrait = healthBar:CreateTexture(nil, "BACKGROUND")
     healthBar.portrait:SetPoint("LEFT", healthBar, "RIGHT")
     healthBar.portrait:SetTexCoord(0.1, 0.9, 0.1, 0.9)
-    SetPortraitTexture(healthBar.portrait, "player")
     healthBar.portrait.border = healthBar:CreateTexture(nil, "OVERLAY")
     healthBar.portrait.border:SetAllPoints(healthBar.portrait)
     healthBar.portrait.border:SetTexture(Gladdy.db.classIconBorderStyle)
     healthBar.portrait.border:SetVertexColor(Gladdy:SetColor(Gladdy.db.petHealthBarBorderColor))
-
 
     healthBar.hp = CreateFrame("StatusBar", nil, healthBar)
     healthBar.hp:SetStatusBarTexture(Gladdy:SMFetch("statusbar", "petHealthBarTexture"))
@@ -246,27 +240,10 @@ function Pets:CreateFrame(unitId)
     healthBar.unit = unit
     button.healthBar = healthBar
 
-    --healthBar:RegisterUnitEvent("UNIT_HEALTH_FREQUENT", unit)
-    --healthBar:RegisterUnitEvent("UNIT_MAXHEALTH", unit)
-    --healthBar:RegisterUnitEvent("UNIT_PORTRAIT_UPDATE", unit)
-    --healthBar:RegisterUnitEvent("UNIT_NAME_UPDATE", unit)
-    healthBar:SetScript("OnEvent", Pets.OnEvent)
-
     button:SetWidth(Gladdy.db.petWidth)
     button:SetHeight(Gladdy.db.petHeight)
 
     self.frames[unit] = button
-end
-
-function Pets.OnEvent(self, event, unit)
-    if event == "UNIT_PORTRAIT_UPDATE" then
-        SetPortraitTexture(self.portrait, unit)
-    end
-    local health = UnitHealth(unit)
-    local healthMax = UnitHealthMax(unit)
-    self.hp:SetMinMaxValues(0, healthMax)
-    self.hp:SetValue(health)
-    Pets:SetHealthText(self, health, healthMax)
 end
 
 function Pets:UpdateFrame(unitId)
