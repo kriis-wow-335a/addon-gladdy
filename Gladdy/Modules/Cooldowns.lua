@@ -550,62 +550,64 @@ function Cooldowns:CooldownUsed(unit, unitClass, spellId, expirationTimeInSecond
 	end
 
 	local cooldown = Gladdy:GetCooldownList()[unitClass][spellId]
-	local cd = cooldown
-	if (type(cooldown) == "table") then
-		-- return if the spec doesn't have a cooldown for this spell
-		if (button.spec ~= nil and cooldown.notSpec ~= nil and button.spec == cooldown.notSpec) then
-			return
-		end
-
-		-- check if we need to reset other cooldowns because of this spell
-		if (cooldown.resetCD ~= nil) then
-			for spellID,_ in pairs(cooldown.resetCD) do
-				self:CooldownReady(button, spellID, false)
+	if (cooldown) then
+		local cd = cooldown
+		if (type(cooldown) == "table") then
+			-- return if the spec doesn't have a cooldown for this spell
+			if (button.spec ~= nil and cooldown.notSpec ~= nil and button.spec == cooldown.notSpec) then
+				return
 			end
-		end
 
-		-- check if there is a special cooldown for the units spec
-		if (button.spec ~= nil and cooldown[button.spec] ~= nil) then
-			cd = cooldown[button.spec]
-		else
-			cd = cooldown.cd
-		end
+			-- check if we need to reset other cooldowns because of this spell
+			if (cooldown.resetCD ~= nil) then
+				for spellID,_ in pairs(cooldown.resetCD) do
+					self:CooldownReady(button, spellID, false)
+				end
+			end
 
-		-- check if there is a shared cooldown with an other spell
-		if (cooldown.sharedCD ~= nil) then
-			local sharedCD = cooldown.sharedCD.cd and cooldown.sharedCD.cd or cd
+			-- check if there is a special cooldown for the units spec
+			if (button.spec ~= nil and cooldown[button.spec] ~= nil) then
+				cd = cooldown[button.spec]
+			else
+				cd = cooldown.cd
+			end
 
-			for spellID,_ in pairs(cooldown.sharedCD) do
-				if (spellID ~= "cd") then
-					local skip = false
-					for _,icon in pairs(button.spellCooldownFrame.icons) do
-						if (icon.spellId == spellID and icon.active and icon.timeLeft > sharedCD) then
-							skip = true
-							break
+			-- check if there is a shared cooldown with an other spell
+			if (cooldown.sharedCD ~= nil) then
+				local sharedCD = cooldown.sharedCD.cd and cooldown.sharedCD.cd or cd
+
+				for spellID,_ in pairs(cooldown.sharedCD) do
+					if (spellID ~= "cd") then
+						local skip = false
+						for _,icon in pairs(button.spellCooldownFrame.icons) do
+							if (icon.spellId == spellID and icon.active and icon.timeLeft > sharedCD) then
+								skip = true
+								break
+							end
 						end
-					end
-					if not skip then
-						self:CooldownStart(button, spellID, sharedCD)
+						if not skip then
+							self:CooldownStart(button, spellID, sharedCD)
+						end
 					end
 				end
 			end
 		end
+
+		if (Gladdy.db.cooldown) then
+			-- start cooldown
+			self:CooldownStart(button, spellId, cd, expirationTimeInSeconds and (GetTime() + expirationTimeInSeconds - cd) or nil)
+		end
+
+		--[[ announcement
+		if (self.db.cooldownAnnounce or self.db.cooldownAnnounceList[spellId] or self.db.cooldownAnnounceList[unitClass]) then
+		   self:SendAnnouncement(string.format(L["COOLDOWN USED: %s (%s) used %s - %s sec. cooldown"], UnitName(unit), UnitClass(unit), spellName, cd), RAID_CLASS_COLORS[UnitClass(unit)], self.db.cooldownAnnounceList[spellId] and self.db.cooldownAnnounceList[spellId] or self.db.announceType)
+		end]]
+
+		--[[ sound file
+		if (db.cooldownSoundList[spellId] ~= nil and db.cooldownSoundList[spellId] ~= "disabled") then
+		   PlaySoundFile(LSM:Fetch(LSM.MediaType.SOUND, db.cooldownSoundList[spellId]))
+		end  ]]
 	end
-
-	if (Gladdy.db.cooldown) then
-		-- start cooldown
-		self:CooldownStart(button, spellId, cd, expirationTimeInSeconds and (GetTime() + expirationTimeInSeconds - cd) or nil)
-	end
-
-	--[[ announcement
-	if (self.db.cooldownAnnounce or self.db.cooldownAnnounceList[spellId] or self.db.cooldownAnnounceList[unitClass]) then
-	   self:SendAnnouncement(string.format(L["COOLDOWN USED: %s (%s) used %s - %s sec. cooldown"], UnitName(unit), UnitClass(unit), spellName, cd), RAID_CLASS_COLORS[UnitClass(unit)], self.db.cooldownAnnounceList[spellId] and self.db.cooldownAnnounceList[spellId] or self.db.announceType)
-	end]]
-
-	--[[ sound file
-	if (db.cooldownSoundList[spellId] ~= nil and db.cooldownSoundList[spellId] ~= "disabled") then
-	   PlaySoundFile(LSM:Fetch(LSM.MediaType.SOUND, db.cooldownSoundList[spellId]))
-	end  ]]
 end
 
 ---------------------
