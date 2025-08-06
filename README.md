@@ -1,97 +1,73 @@
-# Gladdy for 3.3.5a client (WotLK, TBC)
-**`The most powerful arena addon for WoW, backported for 3.3.5a client private servers.`**
+<a><img src="https://gitlab.com/-/project/72272686/uploads/d1f2cffa4fb180d421a1b152793a8fc0/intro.jpg" width="100%" /></a>
 
-<img src="https://i.imgur.com/zWXfMNU.png" width="50%">
+<br />
 
----
+# Gladdy
 
-### ⚠ Note: This version is not related or affiliated with the official retail/classic addon!
-### 📥 [Installation](#-installation-1)
-### 📋 [Report Issue](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues)
-### 💬 [FAQ](#-faq-1)
-### ❤️ [Support & Credit](#%EF%B8%8F-support-credit-1)
+A powerful addon designed and aimed at enhancing your PvP experience. It provides a comprehensive arena frame that displays crucial information about your opponents, including their health, cooldowns, and status effects. With customizable layouts and features, it allows players to tailor their interface to suit their playstyle, ensuring they have all the necessary information at their fingertips. Whether you're a seasoned arena veteran or new to PvP, [**Gladdy**](#) equips you with the insights needed to outsmart your opponents and dominate the arena!
 
----
-### Modules:
-- **Announcement:** _Textual alert for: drink, trinket usage, spec detection_
-- **ArenaCountDown:** _Numrical countdown until match begins_
-- **Auras:** _Important (de)buffs, as well as interrupts displayed on class icon_
-- **BuffsDebuffs:** _Arena unit (de)buffs - can be filtered_
-- **CastBar:** _Arena unit castbar - can be disabled_
-- **ClassIcon:** _Arena unit class or spec icon - once detected_
-- **Clicks:** _Bind spells or macros to click actions_
-- **CombatIndicator:** _Display a sword icon if arena unit is affected by combat_
-- **Cooldown:** _Display and track important cooldowns_
-- **Diminishing:** _Display and track crowd control DRs_
-- **ExportImport:** _Share your profile with friends in the form of a string, which can be imported_
-- **Highlight:** _Highlights focus and target units_
-- **Pets:** _Display arena unit pets_
-- **Racial:** _Display arena unit racial cooldowns_
-- **Range Check:** _Checks the range of an arena unit by a configurable spell_
-- **Shadowsight Timer:** _Display a (movable) Shadow Eyes spawn timer_
-- **TotemPlates:** _Display icons above totems instead of normal nameplates_
-- **Trinket:** _Display arena unit trinket cooldowns_
-- **VersionCheck:** _Make sure you are using the most up-to-date gladdy version with your teammate_
-- **XiconProfiles:** _Pre-defined profiles to help you get started on your way to dominate the arena_
+#### ⋮ KEY FEATURES
 
-### Commands:
-- **`/gladdy ui`** _Display config window_
-- **`/gladdy test`** _Test Mode: 3v3_
-- **`/gladdy test1`** to **`/gladdy test5`** - _Test Mode: Display up to given number (1-5)_
-- **`/gladdy hide`** _Hides frame(s)_
-- **`/gladdy reset`** _Resets current profile to default settings_
+- Modules such as Arena Countdown, Diminishing, Totem Icons and many more, each with their own configurable options.
+- The ability to disable or enable each module to better suit the players needs.
+- Extremely customizable layouts and profiles.
 
-<!-- blank line -->
-<br>
-<!-- blank line -->
+#### ⋮ COMMANDS
 
-# 📥 Installation
+<kbd>/gladdy</kbd> 
 
-1. Download Latest Release `[.zip, .gz, ...]`:
-	- <a href="https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases/permalink/latest" target="_blank">`📥 Gladdy-3.3.5`</a>
-	- <a href="https://gitlab.com/Tsoukie/classicapi/-/releases/permalink/latest" target="_blank">`📥 ClassicAPI`</a> **⚠Required**
-2. Extract **both** the downloaded compressed files _(eg. Right-Click -> Extract-All)_.
-3. Navigate within each extracted folder(s) looking for the following: `!!!ClassicAPI` or `Gladdy`.
-4. Move folder(s) named `!!!ClassicAPI` or `Gladdy` to your `Interface\AddOns\` folder.
-5. Re-launch game.
+> [!note] ↳ Still looking for more information?
+> You may find additional details on the [**Wiki**](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/wikis/home).
 
-<!-- blank line -->
-<br>
-<!-- blank line -->
+<br />
 
+<a><img src="https://gitlab.com/-/project/72272686/uploads/526850b584f33f5d329d8b4002ff09a3/teaser.jpg" width="100%" /></a>
 
-# 💬 FAQ
+<br />
 
-> Why does totem icons not work with X nameplate addon?
+# Download & Install
 
-I haven't had time to add special support for each and every nameplate addon. Make a report so it can be looked at.
+Latest Release and Changes `[.zip, .tar.gz, ...]`:
 
-> Why is the totem pulse module missing?
+#### &nbsp;&nbsp;&nbsp;&nbsp;⇣ <a href="https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases" target="_blank">Gladdy</a>
 
-Due to older (3.3.5a) client limitations of not being able to accurately determine who the totem nameplate belongs to.
+#### &nbsp;&nbsp;&nbsp;&nbsp;⇣ <a href="https://gitlab.com/Tsoukie/classicapi/-/releases" target="_blank">ClassicAPI</a> <code>Required</code>
 
-> I found a bug!
+Required Client Version: 3.3.5a (TBC, WotLK) | <a href="https://gitlab.com/Tsoukie/gladdy-3.3.5/-/releases" target="_blank">⌕ All Releases</a>
 
-Please 📋 [report the issue](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues) with as much detail as possible.
+<details>
+<summary>Installation Instructions</summary>
 
-<!-- blank line -->
-<br>
-<!-- blank line -->
+1. Extract the downloaded compressed files _(eg. Right-Click -> Extract-All)_.
+2. Navigate within each extracted folder(s) looking for the following: `Gladdy` or `!!!ClassicAPI`.
+3. Move folder(s) named `Gladdy` or `!!!ClassicAPI` to your client `Interface\AddOns\` folder.
+4. Re-launch client.
 
+**Directory Structure:**
+<pre>
+Client Directory
+└── Interface
+    └── AddOns
+        └── Gladdy
+            └── Gladdy.toc
+            └── ...
+</pre>
+</details>
 
-# ❤️ Support & Credit
- 
-If you wish to show some support you can do so [here](https://streamlabs.com/tsoukielol/tip). Tips are completely voluntary and aren't required to download my projects, however, they are _very_ much appreciated. They allow me to devote more time to creating things I truly enjoy. 💜
+<br />
 
-<!-- blank line -->
-<br>
-<!-- blank line -->
-  
-_This_ version is modified and maintained by [Tsoukie](https://gitlab.com/Tsoukie/) and is **not** related or affiliated with any other version.
+# Reporting Issues
 
-### Original AddOn
-**Author:** [XiconQoo](https://github.com/XiconQoo/) (not related/affiliated with this version)
+If you experience any problems, please report the issue [here](https://gitlab.com/Tsoukie/gladdy-3.3.5/-/issues). Doing so is the best way for us track and prioritize concerns effectively, giving us time to evaluate and investigate issues. Your contributions are valuable in improving the project for everyone!
 
-- **Contributors**
-    - [XyzKangUI](https://github.com/XyzKangUI), [ManneN1](https://github.com/ManneN1), [AlexFolland](https://github.com/AlexFolland), [dfherr](https://github.com/dfherr), [miraage](https://github.com/miraage), [veiz](https://github.com/veiz)
-    - **Special Thanks**: Schaka, Macumba, RMO, Ur0b0r0s aka DrainTheLock, Klimp, the whole TBC addons 2.4.3 discord, Hydra, Xyz
+<br />
+
+# Acknowledgments
+
+This project is maintained by [**Tsoukie**](https://gitlab.com/Tsoukie/) and is **not** related or affiliated with any other version.
+
+My projects started as personal endeavors, driven by my own interests and passions. While tips are not necessary, they are genuinely appreciated and help in sustaining ongoing development and improvements. If you're feeling generous enough to buy me a coffee, you can do so [**here**](https://streamlabs.com/tsoukielol/tip). 💜
+
+#### ⋮ CONTRIBUTORS
+
+This project is based on <a href="https://www.curseforge.com/wow/addons/gladdy-classic" target="_blank">**Gladdy (Classic)**</a> by <a href="https://www.curseforge.com/members/dnb_junkee/projects" target="_blank">**DnB_Junkee**</a>.
