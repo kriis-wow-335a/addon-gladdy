@@ -1,6 +1,6 @@
 ## Interface: 30300
 ## Title: Gladdy
-## Version: 2.50-Release
+## Version: 2.51-Release
 ## Notes: The most powerful arena AddOn for WoW 3.3.5
 ## Author: XiconQoo, DnB_Junkee, Knall, Tsoukie
 ## SavedVariables: GladdyXZ
@@ -36,6 +36,7 @@ Modules\ArenaCountDown.lua
 Modules\BuffsDebuffs.lua
 Modules\VersionCheck.lua
 Modules\XiconProfiles.lua
+Modules\Targets.lua
 Modules\Pets.lua
 Modules\ExportImport.lua
 Modules\CombatIndicator.lua

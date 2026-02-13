@@ -31,7 +31,7 @@ local MAJOR, MINOR = "Gladdy", 11
 local Gladdy = LibStub:NewLibrary(MAJOR, MINOR)
 local L
 Gladdy.version_major_num = 2
-Gladdy.version_minor_num = 0.50
+Gladdy.version_minor_num = 0.51
 Gladdy.version_num = Gladdy.version_major_num + Gladdy.version_minor_num
 Gladdy.version_releaseType = RELEASE_TYPES.release
 Gladdy.version = PREFIX .. string.format("%.2f", Gladdy.version_num) .. "-" .. Gladdy.version_releaseType
@@ -97,7 +97,7 @@ Gladdy.events = CreateFrame("Frame")
 Gladdy.events.registered = {}
 Gladdy.events:RegisterEvent("PLAYER_LOGIN")
 Gladdy.events:RegisterEvent("PLAYER_LOGOUT")
-Gladdy.events:RegisterEvent("CVAR_UPDATE")
+--Gladdy.events:RegisterEvent("CVAR_UPDATE")
 hooksecurefunc("VideoOptionsFrameOkay_OnClick", function(self, button, down, apply)
 	if (self:GetName() == "VideoOptionsFrameApply") then
 		Gladdy:PixelPerfectScale(true)
@@ -280,11 +280,12 @@ function Gladdy:OnInitialize()
 	self.LSM:Register("statusbar", "Smooth", "Interface\\AddOns\\Gladdy\\Images\\Smooth")
 	self.LSM:Register("statusbar", "Minimalist", "Interface\\AddOns\\Gladdy\\Images\\Minimalist")
 	self.LSM:Register("statusbar", "LiteStep", "Interface\\AddOns\\Gladdy\\Images\\LiteStep.tga")
+	self.LSM:Register("statusbar", "Gradient", "Interface\\AddOns\\Gladdy\\Images\\Gradient2")
 	self.LSM:Register("statusbar", "Flat", "Interface\\AddOns\\Gladdy\\Images\\UI-StatusBar")
 	self.LSM:Register("border", "Gladdy Tooltip round", "Interface\\AddOns\\Gladdy\\Images\\UI-Tooltip-Border_round_selfmade")
 	self.LSM:Register("border", "Gladdy Tooltip squared", "Interface\\AddOns\\Gladdy\\Images\\UI-Tooltip-Border_square_selfmade")
-	self.LSM:Register("font", "DorisPP", "Interface\\AddOns\\Gladdy\\Images\\DorisPP.TTF")
 	self.LSM:Register("border", "Square Full White", "Interface\\AddOns\\Gladdy\\Images\\Square_FullWhite.tga")
+	self.LSM:Register("font", "DorisPP", "Interface\\AddOns\\Gladdy\\Fonts\\DorisPP.TTF")
 
 	L = self.L
 
@@ -424,7 +425,7 @@ function Gladdy:PLAYER_ENTERING_WORLD()
 		LibStub("AceConfigDialog-3.0"):Open("Gladdy", nil, LibStub("AceConfigDialog-3.0"):SelectGroup("Gladdy", "XiconProfiles"))
 		self.showConfig = nil
 	end
-	if ((self.frame and self.frame:IsVisible()) or self.curBracket == 0) then
+	if ((self.frame and self.frame:IsShown()) or self.curBracket == 0) then
 		self:Reset()
 		self:HideFrame()
 	end

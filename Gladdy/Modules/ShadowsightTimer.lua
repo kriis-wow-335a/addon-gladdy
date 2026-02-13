@@ -44,6 +44,7 @@ function ShadowsightTimer:Reset()
         self["timerFrame" .. i]:SetScript("OnUpdate", nil)
         self["timerFrame" .. i].font:SetTextColor(1, 0.8, 0)
     end
+    self:UnregisterEvent("CHAT_MSG_BG_SYSTEM_NEUTRAL")
     self:UnregisterEvent("CHAT_MSG_RAID_BOSS_EMOTE")
     self:SetScript("OnEvent", nil)
 end
@@ -154,6 +155,7 @@ end
 
 function ShadowsightTimer:JOINED_ARENA()
     if Gladdy.db.shadowsightTimerEnabled then
+        self:RegisterEvent("CHAT_MSG_BG_SYSTEM_NEUTRAL")
         self:RegisterEvent("CHAT_MSG_RAID_BOSS_EMOTE")
         self:SetScript("OnEvent", ShadowsightTimer.OnEvent)
         for i=1,2 do
@@ -170,7 +172,7 @@ function ShadowsightTimer:AURA_GAIN(unit, auraType, spellID)
     end
 end
 
-function ShadowsightTimer:CHAT_MSG_RAID_BOSS_EMOTE(msg)
+function ShadowsightTimer:CHAT_MSG_BG_SYSTEM_NEUTRAL(msg)
     for k,v in pairs(self.locale) do
         if str_find(msg, v) then
             if k == 0 then
@@ -180,6 +182,8 @@ function ShadowsightTimer:CHAT_MSG_RAID_BOSS_EMOTE(msg)
         end
     end
 end
+
+ShadowsightTimer.CHAT_MSG_RAID_BOSS_EMOTE = ShadowsightTimer.CHAT_MSG_BG_SYSTEM_NEUTRAL -- Warmane: Bugfix
 
 ---------------------------
 

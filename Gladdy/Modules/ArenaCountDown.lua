@@ -1,6 +1,6 @@
 local str_find, pairs = string.find, pairs
 local CreateFrame = CreateFrame
-local RaidBossEmoteFrame = RaidBossEmoteFrame
+local RaidBossEmoteFrame = RaidBossEmoteFrame -- Warmane: Bugfix
 
 local Gladdy = LibStub("Gladdy")
 local L = Gladdy.L
