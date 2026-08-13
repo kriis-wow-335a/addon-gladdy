@@ -123,26 +123,26 @@ function Powerbar:UpdateFrame(unit)
     if not Gladdy.db.powerBarEnabled then
         powerBar:Hide()
         powerBar:UnregisterEvent("UNIT_ENERGY", unit)
-	    powerBar:UnregisterEvent("UNIT_RAGE", unit)
-	    powerBar:UnregisterEvent("UNIT_MANA", unit)
-	    powerBar:UnregisterEvent("UNIT_RUNIC_POWER", unit)
-	    powerBar:UnregisterEvent("UNIT_MAXENERGY", unit)
-	    powerBar:UnregisterEvent("UNIT_MAXRAGE", unit)
-	    powerBar:UnregisterEvent("UNIT_MAXMANA", unit)
-	    powerBar:UnregisterEvent("UNIT_MAXRUNIC_POWER", unit)
-	    powerBar:UnregisterEvent("UNIT_DISPLAYPOWER", unit)
+        powerBar:UnregisterEvent("UNIT_RAGE", unit)
+        powerBar:UnregisterEvent("UNIT_MANA", unit)
+        powerBar:UnregisterEvent("UNIT_RUNIC_POWER", unit)
+        powerBar:UnregisterEvent("UNIT_MAXENERGY", unit)
+        powerBar:UnregisterEvent("UNIT_MAXRAGE", unit)
+        powerBar:UnregisterEvent("UNIT_MAXMANA", unit)
+        powerBar:UnregisterEvent("UNIT_MAXRUNIC_POWER", unit)
+        powerBar:UnregisterEvent("UNIT_DISPLAYPOWER", unit)
         powerBar:SetScript("OnEvent", nil)
         return
     else
-    	powerBar:RegisterUnitEvent("UNIT_ENERGY", unit)
-	    powerBar:RegisterUnitEvent("UNIT_RAGE", unit)
-	    powerBar:RegisterUnitEvent("UNIT_MANA", unit)
-	    powerBar:RegisterUnitEvent("UNIT_RUNIC_POWER", unit)
-	    powerBar:RegisterUnitEvent("UNIT_MAXENERGY", unit)
-	    powerBar:RegisterUnitEvent("UNIT_MAXRAGE", unit)
-	    powerBar:RegisterUnitEvent("UNIT_MAXMANA", unit)
-	    powerBar:RegisterUnitEvent("UNIT_MAXRUNIC_POWER", unit)
-	    powerBar:RegisterUnitEvent("UNIT_DISPLAYPOWER", unit)
+        powerBar:RegisterUnitEvent("UNIT_ENERGY", unit)
+        powerBar:RegisterUnitEvent("UNIT_RAGE", unit)
+        powerBar:RegisterUnitEvent("UNIT_MANA", unit)
+        powerBar:RegisterUnitEvent("UNIT_RUNIC_POWER", unit)
+        powerBar:RegisterUnitEvent("UNIT_MAXENERGY", unit)
+        powerBar:RegisterUnitEvent("UNIT_MAXRAGE", unit)
+        powerBar:RegisterUnitEvent("UNIT_MAXMANA", unit)
+        powerBar:RegisterUnitEvent("UNIT_MAXRUNIC_POWER", unit)
+        powerBar:RegisterUnitEvent("UNIT_DISPLAYPOWER", unit)
         powerBar:SetScript("OnEvent", Powerbar.OnEvent)
         powerBar:Show()
     end
@@ -179,6 +179,11 @@ function Powerbar:UpdateFrame(unit)
 end
 
 function Powerbar.OnEvent(powerBar, event, unit)
+	local button = Gladdy.buttons[unit]
+    if button.destroyed or (UnitExists(unit) and UnitIsDeadOrGhost(unit)) then -- isDead
+        return
+    end
+
     powerBar.energy.powerType = select(1, UnitPowerType(unit))
     powerBar.energy.current, powerBar.energy.max = UnitPower(unit, powerBar.energy.powerType, true), UnitPowerMax(unit, powerBar.energy.powerType, true)
     Powerbar:SetPower(powerBar, unit, powerBar.energy.current, powerBar.energy.max, powerBar.energy.powerType)
@@ -248,7 +253,6 @@ function Powerbar:SetPower(powerBar, unit, power, powerMax, powerType, status)
 
     powerBar.energy:SetMinMaxValues(0, powerMax)
     powerBar.energy:SetValue(power)
-
 end
 
 function Powerbar:ResetUnit(unit)

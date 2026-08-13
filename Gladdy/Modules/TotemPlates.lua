@@ -1,7 +1,7 @@
 local select, pairs, tremove, tinsert, format, strsplit, tonumber, ipairs = select, pairs, tremove, tinsert, format, strsplit, tonumber, ipairs
 local Gladdy = LibStub("Gladdy")
 local L = Gladdy.L
-local UnitName, GetSpellInfo, CreateFrame, WorldFrame, C_Timer_Tick = UnitName, GetSpellInfo, CreateFrame, WorldFrame, C_Timer.NewTicker
+local UnitName, GetSpellInfo, CreateFrame, WorldFrame, Ticker, IsAddOnLoaded = UnitName, GetSpellInfo, CreateFrame, WorldFrame, C_Timer.NewTicker, IsAddOnLoaded
 local totemData, totemNameTotemData = Gladdy:GetTotemData()
 
 local NAMEPLATE_TIMER
@@ -44,7 +44,7 @@ local function GetTotemColorDefaultOptions()
 			order = i+1,
 			name = select(1, GetSpellInfo(indexedList[i].id)),
 			--inline = true,
-			width  = "3.0",
+			width = "3.0",
 			type = "group",
 			icon = indexedList[i].texture,
 			args = {
@@ -148,18 +148,41 @@ function TotemPlates.OnEvent(self, event, ...)
 end
 
 function TotemPlates:Initialize()
-	if ( IsAddOnLoaded("Kui_Nameplates") ) then
-		self.addon = "Kui_Nameplates"
-	elseif ( IsAddOnLoaded("TidyPlates") ) then
-		self.addon = "TidyPlates"
-	elseif ( IsAddOnLoaded("ElvUI") ) then
-		local E = unpack(ElvUI)
-		if ( E.private.nameplates.enable ) then
-			return
+	-- Most users disable this module if they install custom nameplates.
+	-- Compatibility is unfortunately just not worth it.
+	-- Completely abort if detected.
+
+	local nameplateDisable = {
+		"ElvUI",
+		"TotemPlates",
+		"Nameplates",
+		"DragonUI",
+		"TidyPlates",
+		"FruitPlates",
+		"!!RefinedBlizzPlates",
+		"NotPlater",
+		"NotPlater-3.3.5",
+		"NotPlater-2.4.3",
+		"Kui_Nameplates",
+		"mNameplates",
+		"sNamePlates",
+		"AtomNameplates",
+		"sarNamePlates",
+		"DocsUI_Nameplates"
+	}
+
+	for i=1,#nameplateDisable do
+		local addon = nameplateDisable[i]
+		if ( IsAddOnLoaded(addon) ) then
+			if ( (addon == "ElvUI" and not ElvUI[1].private.nameplates.enable) or (addon == "DragonUI" and not DragonUI.db.profile.modules.nameplates.enabled) ) then
+				-- Nameplate features not enabled, avoid disable.
+			else
+				TotemPlates.disableReason = addon
+				return
+			end
 		end
 	end
 
-	TotemPlates.void = function()end
 	self:SetScript("OnEvent", TotemPlates.OnEvent)
 	self:RegisterEvent("PLAYER_ENTERING_WORLD")
 end
@@ -326,7 +349,7 @@ function TotemPlates:UpdateFrameOnce()
 		self:SetScript("OnEvent", TotemPlates.OnEvent)
 
 		if ( not NAMEPLATE_TIMER ) then
-			NAMEPLATE_TIMER = C_Timer_Tick(NAMEPLATE_THROTTLE, NameplateHandler)
+			NAMEPLATE_TIMER = Ticker(NAMEPLATE_THROTTLE, NameplateHandler)
 		end
 	else
 		self:UnregisterEvent("PLAYER_TARGET_CHANGED")
@@ -434,10 +457,8 @@ function TotemPlates:ToggleTotem(totem, show)
 end
 
 function TotemPlates:GetAddonFrame(nameplate)
-	if ( self.addon == "Kui_Nameplates" ) then
-		return nameplate.kui
-	elseif ( self.addon == "TidyPlates" ) then
-		return nameplate.extended
+	if ( self.addon == "addonName" ) then
+		return nameplate.x
 	else
 		return nameplate.gladdyTotemFrame
 	end
@@ -448,27 +469,12 @@ function TotemPlates:ToggleAddon(nameplate, show)
 
 	if ( self.addon ) then
 		if ( addon ) then
-			local isKui = self.addon == "Kui_Nameplates"
-
 			if ( show ) then
 				addon.Show = nil
-
-				if ( isKui ) then
-					addon.currentAlpha = 1
-					addon.lastAlpha = 0
-					addon.DoShow = 1
-				else
-					addon:Show()
-				end
+				addon:Show()
 			else
-				if ( isKui ) then
-					addon.currentAlpha = 1
-					addon.lastAlpha = 1
-					addon.DoShow = nil
-				end
-
 				addon:Hide()
-				addon.Show = TotemPlates.void
+				addon.Show = addon.Hide
 			end
 		end
 	else
@@ -531,7 +537,7 @@ end
 function TotemPlates:TestOnce()
 	local test = self.testFrame
 
-	if ( Gladdy.db.npTotems ) then
+	if ( Gladdy.db.npTotems and not self.disableReason ) then
 		local totem
 
 		if ( not test ) then
@@ -571,7 +577,6 @@ function TotemPlates:Reset()
 	end
 end
 
-
 ---------------------------------------------------
 
 -- Interface options
@@ -585,10 +590,22 @@ function TotemPlates:GetOptions()
 			name = L["Totem Plates"],
 			order = 2,
 		},
+		disableReason = {
+			type = "description",
+			name = function()
+				if ( self.disableReason ) then
+					return "|cffff5555Gladdy Totem Plates is disabled because "..self.disableReason.." is loaded.|r\n\nTo use Gladdy Totem Plates, disable "..self.disableReason.." or use its built-in nameplate features instead.\n"
+				end
+			end,
+			hidden = function() return not self.disableReason end,
+			order = 2.5,
+			fontSize = "medium",
+		},
 		npTotems = Gladdy:option({
 			type = "toggle",
 			name = L["Enabled"],
 			desc = L["Turns totem icons instead of nameplates on or off."],
+			disabled = function() return self.disableReason end,
 			order = 3,
 			width = 0.9,
 		}),
@@ -596,7 +613,7 @@ function TotemPlates:GetOptions()
 			type = "toggle",
 			name = L["Show friendly"],
 			desc = L["Turns totem icons instead of nameplates on or off."],
-			disabled = function() return not Gladdy.db.npTotems end,
+			disabled = function() return self.disableReason or not Gladdy.db.npTotems end,
 			order = 4,
 			width = 0.65,
 		}),
@@ -604,7 +621,7 @@ function TotemPlates:GetOptions()
 			type = "toggle",
 			name = L["Show enemy"],
 			desc = L["Turns totem icons instead of nameplates on or off."],
-			disabled = function() return not Gladdy.db.npTotems end,
+			disabled = function() return self.disableReason or not Gladdy.db.npTotems end,
 			order = 5,
 			width = 0.6,
 		}),
@@ -612,7 +629,7 @@ function TotemPlates:GetOptions()
 			type = "group",
 			childGroups = "tree",
 			name = L["Frame"],
-			disabled = function() return not Gladdy.db.npTotems end,
+			disabled = function() return self.disableReason or not Gladdy.db.npTotems end,
 			order = 4,
 			args = {
 				icon = {
@@ -807,7 +824,7 @@ function TotemPlates:GetOptions()
 			name = L["Customize Totems"],
 			type = "group",
 			childGroups = "tree",
-			disabled = function() return not Gladdy.db.npTotems end,
+			disabled = function() return self.disableReason or not Gladdy.db.npTotems end,
 			args = select(2, GetTotemColorDefaultOptions())
 		},
 	}
