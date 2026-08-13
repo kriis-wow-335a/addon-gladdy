@@ -2,9 +2,11 @@ local pairs, ipairs = pairs, ipairs
 local floor, abs = math.floor, math.abs
 local str_find, str_gsub, str_sub, tinsert = string.find, string.gsub, string.sub, table.insert
 local UnitHealth, UnitHealthMax, UnitName, UnitExists, UnitIsDeadOrGhost = UnitHealth, UnitHealthMax, UnitName, UnitExists, UnitIsDeadOrGhost
+local C_Timer = C_Timer
 
 local CreateFrame = CreateFrame
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
+local EventListener
 
 local Gladdy = LibStub("Gladdy")
 local L = Gladdy.L
@@ -53,6 +55,8 @@ function Healthbar:Initialize()
     self:RegisterMessage("UNIT_SPEC")
     self:RegisterMessage("UNIT_DESTROYED")
     self:RegisterMessage("UNIT_DEATH")
+
+    EventListener = Gladdy.modules["EventListener"]
 end
 
 function Healthbar:CreateFrame(unit)
@@ -120,11 +124,16 @@ end
 function Healthbar.OnEvent(self, event, unit)
     local button = Gladdy.buttons[unit]
     if (event == "UNIT_HEALTH" and not button.destroyed) or event == "UNIT_MAXHEALTH" then
-        local isDead = UnitExists(unit) and UnitIsDeadOrGhost(unit) and not Gladdy:isFeignDeath(unit)
-        if isDead then
-            Gladdy:SendMessage("UNIT_DEATH", unit)
+        if EventListener and UnitExists(unit) and UnitIsDeadOrGhost(unit) then -- isDead
+            EventListener:ProcessDeath(unit)
             return
         end
+
+        if ( button.isDead or button.isDeadPending ) then
+            button.isDead = nil
+            button.isDeadPending = nil
+        end
+
         local health = UnitHealth(unit)
         local healthMax = UnitHealthMax(unit)
         self.hp:SetMinMaxValues(0, healthMax)

@@ -27,8 +27,9 @@ local classSpells = {
     ["PALADIN"] = 10308,
     ["WARLOCK"] = 5782,
     ["WARRIOR"] = 25275,
-    ["HUNTER"] = 27018,
+    ["HUNTER"] = 1978,
     ["ROGUE"] = 36554,
+    ["DEATHKNIGHT"] = 49576,
 }
 
 local function defaultSpells()
@@ -198,7 +199,7 @@ end
 
 function RangeCheck:CreateTimer(frame)
     if not frame.range then
-        frame.range = C_Timer.NewTicker(0.05, RangeCheck.CheckRange)
+        frame.range = C_Timer.NewTicker(0.1, RangeCheck.CheckRange)
         frame.range.parent = frame
     end
 end

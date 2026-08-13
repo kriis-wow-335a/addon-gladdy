@@ -6,7 +6,7 @@ local str_find, str_gsub, str_sub, str_format = string.find, string.gsub, string
 local tinsert = table.insert
 local Gladdy = LibStub("Gladdy")
 local L = Gladdy.L
-local AuraUtil = AuraUtil
+local UnitBuff = UnitBuff
 local GetSpellInfo = GetSpellInfo
 local UnitIsUnit = UnitIsUnit
 
@@ -160,7 +160,7 @@ end
 
 local feignDeath = GetSpellInfo(5384)
 function Gladdy:isFeignDeath(unit)
-    return AuraUtil.FindAuraByName(feignDeath, unit)
+    return UnitBuff(unit, feignDeath)
 end
 
 function Gladdy:GetArenaUnit(unitCaster, unify)
