@@ -81,18 +81,28 @@ end
 
 function Gladdy:SpotEnemy(unit, auraScan)
     local button = self.buttons[unit]
-    if not unit or not button or not UnitExists(unit) or not UnitIsVisible(unit) then
+    if not button or not unit then return end
+
+    if Gladdy.frame and Gladdy.frame.testing then
+        if button.class and button.race then
+            Gladdy:SendMessage("ENEMY_SPOTTED", unit)
+        end
         return
     end
 
-    button.raceLoc = UnitRace(unit)
-    button.race = select(2, UnitRace(unit))
-    button.classLoc = select(1, UnitClass(unit))
-    button.class = select(2, UnitClass(unit))
+    if not (UnitExists(unit) and UnitIsVisible(unit)) then return end
+
+    local raceLoc, race = UnitRace(unit)
+    local classLoc, class = UnitClass(unit)
+
+    button.raceLoc = raceLoc
+    button.race = race
+    button.classLoc = classLoc
+    button.class = class
     button.name = UnitName(unit)
     Gladdy.guids[UnitGUID(unit)] = unit
 
-    if button.class and button.race then
+    if class and race then
         Gladdy:SendMessage("ENEMY_SPOTTED", unit)
     end
 

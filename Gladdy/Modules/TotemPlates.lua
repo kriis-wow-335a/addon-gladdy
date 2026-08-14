@@ -336,36 +336,38 @@ local function SettingRefresh(enabled, nameplate, ...)
 end
 
 function TotemPlates:UpdateFrameOnce()
-	if ( Gladdy.db.npTotems and Gladdy.db.npTotemsShowEnemy ) then
-		SetCVar("nameplateShowEnemyTotems", 1)
+	local GladdyDB = Gladdy.db
+	local Enabled = GladdyDB.npTotems and not self.disableReason
+
+	if ( Enabled ) then
+		if ( GladdyDB.npTotemsShowEnemy ) then
+			SetCVar("nameplateShowEnemyTotems", 1)
+		end
+		if ( GladdyDB.npTotemsShowFriendly ) then
+			SetCVar("nameplateShowFriendlyTotems", 1)
+		end
 	end
 
-	if ( Gladdy.db.npTotems and Gladdy.db.npTotemsShowFriendly ) then
-		SetCVar("nameplateShowFriendlyTotems", 1)
-	end
-
-	if ( Gladdy.db.npTotems ) then
-		self:RegisterEvent("PLAYER_TARGET_CHANGED")
-		self:SetScript("OnEvent", TotemPlates.OnEvent)
-
+	if ( Enabled ) then
 		if ( not NAMEPLATE_TIMER ) then
+			self:RegisterEvent("PLAYER_TARGET_CHANGED")
+			self:SetScript("OnEvent", self.OnEvent)
 			NAMEPLATE_TIMER = Ticker(NAMEPLATE_THROTTLE, NameplateHandler)
 		end
-	else
+	elseif ( NAMEPLATE_TIMER ) then
 		self:UnregisterEvent("PLAYER_TARGET_CHANGED")
 		self:SetScript("OnEvent", nil)
-
-		if ( NAMEPLATE_TIMER ) then
-			NAMEPLATE_TIMER:Cancel()
-			NAMEPLATE_TIMER = nil
-		end
+		NAMEPLATE_TIMER:Cancel()
+		NAMEPLATE_TIMER = nil
 	end
 
 	if ( NAMEPLATE_NUM ~= 0 ) then
-		SettingRefresh(Gladdy.db.npTotems, WorldFrame:GetChildren())
+		SettingRefresh(Enabled, WorldFrame:GetChildren())
 
-		if ( self.testFrame and self.testFrame:IsShown() ) then
-			TotemPlates:TestOnce()
+		if ( self.testFrame and self.testFrame:IsShown() ) then self:TestOnce() end
+
+		if ( not NAMEPLATE_TIMER ) then
+			NAMEPLATE_NUM = 0
 		end
 	end
 end
