@@ -15,9 +15,9 @@
 -- make into AceTimer.
 -- @class file
 -- @name AceTimer-3.0
--- @release $Id: AceTimer-3.0.lua 1284 2022-09-25 09:15:30Z nevcairiel $
+-- @release $Id: AceTimer-3.0.lua 0000 2026-09-15 04:25:00Z tsoukie $
 
-local MAJOR, MINOR = "AceTimer-3.0", 1069 -- Bump minor on changes
+local MAJOR, MINOR = "AceTimer-3.0", 1070 -- Bump minor on changes
 local AceTimer, oldminor = LibStub:NewLibrary(MAJOR, MINOR)
 
 if not AceTimer then return end -- No upgrade needed
@@ -27,52 +27,46 @@ local activeTimers = AceTimer.activeTimers -- Upvalue our private data
 -- Lua APIs
 local type, unpack, next, error, select = type, unpack, next, error, select
 -- WoW APIs
-local GetTime, C_TimerAfter = GetTime, C_Timer.After
+local GetTime, C_TimerNewTimer, C_TimerNewTicker = GetTime, C_Timer.NewTimer, C_Timer.NewTicker
+
+local function dispatch(timer)
+	if not activeTimers[timer] or timer:IsCancelled() then return end
+
+	if timer.looping then
+		timer.ends = GetTime() + timer.delay
+	else
+		activeTimers[timer] = nil
+	end
+
+	if type(timer.func) == "string" then
+		-- We manually set the unpack count to prevent issues with an arg set that contains nil and ends with nil
+		-- e.g. local t = {1, 2, nil, 3, nil} print(#t) will result in 2, instead of 5. This fixes said issue.
+		timer.object[timer.func](timer.object, unpack(timer, 1, timer.argsCount))
+	else
+		timer.func(unpack(timer, 1, timer.argsCount))
+	end
+end
 
 local function new(self, loop, func, delay, ...)
 	if delay < 0.01 then
 		delay = 0.01 -- Restrict to the lowest time that the C_Timer API allows us
 	end
 
-	local timer = {
-		object = self,
-		func = func,
-		looping = loop,
-		argsCount = select("#", ...),
-		delay = delay,
-		ends = GetTime() + delay,
-		...
-	}
+	local argsCount = select("#", ...)
+	local timer = loop and C_TimerNewTicker(delay, dispatch) or C_TimerNewTimer(delay, dispatch)
+	timer.object = self
+	timer.func = func
+	timer.looping = loop
+	timer.argsCount = argsCount
+	timer.delay = delay
+	timer.ends = GetTime() + delay
 
-	activeTimers[timer] = timer
-
-	-- Create new timer closure to wrap the "timer" object
-	timer.callback = function()
-		if not timer.cancelled then
-			if type(timer.func) == "string" then
-				-- We manually set the unpack count to prevent issues with an arg set that contains nil and ends with nil
-				-- e.g. local t = {1, 2, nil, 3, nil} print(#t) will result in 2, instead of 5. This fixes said issue.
-				timer.object[timer.func](timer.object, unpack(timer, 1, timer.argsCount))
-			else
-				timer.func(unpack(timer, 1, timer.argsCount))
-			end
-
-			if timer.looping and not timer.cancelled then
-				-- Compensate delay to get a perfect average delay, even if individual times don't match up perfectly
-				-- due to fps differences
-				local time = GetTime()
-				local ndelay = timer.delay - (time - timer.ends)
-				-- Ensure the delay doesn't go below the threshold
-				if ndelay < 0.01 then ndelay = 0.01 end
-				C_TimerAfter(ndelay, timer.callback)
-				timer.ends = time + ndelay
-			else
-				activeTimers[timer.handle or timer] = nil
-			end
-		end
+	for i = 1, argsCount do
+		timer[i] = select(i, ...)
 	end
 
-	C_TimerAfter(delay, timer.callback)
+	activeTimers[timer] = true
+
 	return timer
 end
 
@@ -145,21 +139,24 @@ end
 -- and the timer has not fired yet or was canceled before.
 -- @param id The id of the timer, as returned by `:ScheduleTimer` or `:ScheduleRepeatingTimer`
 function AceTimer:CancelTimer(id)
-	local timer = activeTimers[id]
-
-	if not timer then
+	if not activeTimers[id] then
 		return false
-	else
-		timer.cancelled = true
-		activeTimers[id] = nil
+	end
+
+	activeTimers[id] = nil
+
+	if not id:IsCancelled() then
+		id:Cancel()
 		return true
 	end
+
+	return false
 end
 
 --- Cancels all timers registered to the current addon object ('self')
 function AceTimer:CancelAllTimers()
-	for k,v in next, activeTimers do
-		if v.object == self then
+	for k in next, activeTimers do
+		if k.object == self then
 			AceTimer.CancelTimer(self, k)
 		end
 	end
@@ -170,11 +167,11 @@ end
 -- @param id The id of the timer, as returned by `:ScheduleTimer` or `:ScheduleRepeatingTimer`
 -- @return The time left on the timer.
 function AceTimer:TimeLeft(id)
-	local timer = activeTimers[id]
-	if not timer then
+	if not activeTimers[id] then
 		return 0
 	else
-		return timer.ends - GetTime()
+		local remaining = id.ends - GetTime()
+		return remaining > 0 and remaining or 0
 	end
 end
 
@@ -182,86 +179,83 @@ end
 -- ---------------------------------------------------------------------
 -- Upgrading
 
--- Upgrade from old hash-bucket based timers to C_Timer.After timers.
-if oldminor and oldminor < 10 then
-	-- disable old timer logic
-	AceTimer.frame:SetScript("OnUpdate", nil)
-	AceTimer.frame:SetScript("OnEvent", nil)
-	AceTimer.frame:UnregisterAllEvents()
-	-- convert timers
-	for object,timers in next, AceTimer.selfs do
-		for handle,timer in next, timers do
-			if type(timer) == "table" and timer.callback then
-				local newTimer
-				if timer.delay then
-					newTimer = AceTimer.ScheduleRepeatingTimer(timer.object, timer.callback, timer.delay, timer.arg)
-				else
-					newTimer = AceTimer.ScheduleTimer(timer.object, timer.callback, timer.when - GetTime(), timer.arg)
+if oldminor and oldminor < MINOR then
+	-- Kill any legacy OnUpdate or Events from older versions
+	if AceTimer.frame then
+		AceTimer.frame:SetScript("OnUpdate", nil)
+		AceTimer.frame:SetScript("OnEvent", nil)
+		AceTimer.frame:UnregisterAllEvents()
+		AceTimer.frame = nil
+	end
+
+	-- Convert ancient hash-bucket timers (< v10) into activeTimers
+	if AceTimer.selfs then
+		AceTimer.activeTimers = AceTimer.activeTimers or {}
+		for object, timers in next, AceTimer.selfs do
+			for handle, timer in next, timers do
+				if type(timer) == "table" and timer.callback then
+					AceTimer.activeTimers[handle] = timer
 				end
-				-- Use the old handle for old timers
-				activeTimers[newTimer] = nil
-				activeTimers[handle] = newTimer
-				newTimer.handle = handle
 			end
 		end
 	end
+
+	local oldTimers = AceTimer.activeTimers
+	AceTimer.activeTimers = {}
+	activeTimers = AceTimer.activeTimers
+
+	if oldTimers then
+		for handle, timer in next, oldTimers do
+			if type(timer) == "table" and not timer.cancelled then
+				local callback = timer.func or timer.callback
+
+				if callback then
+					local newTimer
+					local argsCount = timer.argsCount or (timer.args and #timer.args) or 0
+					local args = timer.args or timer
+
+					-- Determine remaining delay
+					local delay = timer.delay
+
+					-- Handle Animation-based timers (< v17)
+					if type(timer.GetDuration) == "function" then
+						timer:GetParent():Stop()
+						if not timer.looping then
+							delay = timer:GetDuration() - timer:GetElapsed()
+						end
+					elseif not timer.looping then
+						if timer.ends then
+							delay = timer.ends - GetTime()
+						elseif timer.when then
+							delay = timer.when - GetTime()
+						end
+					end
+
+					delay = (type(delay) == "number" and delay > 0.01) and delay or 0.01
+
+					-- Reschedule
+					if timer.looping or (timer.delay and not timer.when) then
+						newTimer = AceTimer.ScheduleRepeatingTimer(timer.object, callback, delay, unpack(args, 1, argsCount))
+					else
+						newTimer = AceTimer.ScheduleTimer(timer.object, callback, delay, unpack(args, 1, argsCount))
+					end
+
+					-- Forward legacy table handle calls to C_Timer method
+					if type(handle) == "table" then
+						handle.cancelled = true
+						handle.Cancel = function() AceTimer:CancelTimer(newTimer) end
+					end
+				end
+			end
+		end
+	end
+
+	-- Clean up dead structure fields from legacy versions
 	AceTimer.selfs = nil
 	AceTimer.hash = nil
 	AceTimer.debug = nil
-elseif oldminor and oldminor < 17 then
-	-- Upgrade from old animation based timers to C_Timer.After timers.
 	AceTimer.inactiveTimers = nil
-	AceTimer.frame = nil
-	local oldTimers = AceTimer.activeTimers
-	-- Clear old timer table and update upvalue
-	AceTimer.activeTimers = {}
-	activeTimers = AceTimer.activeTimers
-	for handle, timer in next, oldTimers do
-		local newTimer
-		-- Stop the old timer animation
-		local duration, elapsed = timer:GetDuration(), timer:GetElapsed()
-		timer:GetParent():Stop()
-		if timer.looping then
-			newTimer = AceTimer.ScheduleRepeatingTimer(timer.object, timer.func, duration, unpack(timer.args, 1, timer.argsCount))
-		else
-			newTimer = AceTimer.ScheduleTimer(timer.object, timer.func, duration - elapsed, unpack(timer.args, 1, timer.argsCount))
-		end
-		-- Use the old handle for old timers
-		activeTimers[newTimer] = nil
-		activeTimers[handle] = newTimer
-		newTimer.handle = handle
-	end
-
-	-- Migrate transitional handles
-	if oldminor < 13 and AceTimer.hashCompatTable then
-		for handle, id in next, AceTimer.hashCompatTable do
-			local t = activeTimers[id]
-			if t then
-				activeTimers[id] = nil
-				activeTimers[handle] = t
-				t.handle = handle
-			end
-		end
-		AceTimer.hashCompatTable = nil
-	end
-elseif oldminor and oldminor < 1069 then
-	-- Upgrade from older backported versions to C_Timer.After timers.
-	-- disable old timer logic
-	AceTimer.frame:SetScript("OnUpdate", nil)
-	AceTimer.frame = nil
-	-- convert timers
-	for handle,timer in next, activeTimers do
-		local newTimer
-		if timer.looping then
-			newTimer = AceTimer.ScheduleRepeatingTimer(timer.object, timer.func, timer.delay, timer.arg)
-		else
-			newTimer = AceTimer.ScheduleTimer(timer.object, timer.func, timer.ends - GetTime(), timer.arg)
-		end
-		-- Use the old handle for old timers
-		activeTimers[newTimer] = nil
-		activeTimers[handle] = newTimer
-		newTimer.handle = handle
-	end
+	AceTimer.hashCompatTable = nil
 end
 
 -- ---------------------------------------------------------------------
