@@ -1,12 +1,10 @@
-local select, string_gsub, tostring, pairs, ipairs = select, string.gsub, tostring, pairs, ipairs
-local wipe = wipe
-local unpack = unpack
+local select, string_gsub, tostring, pairs = select, string.gsub, tostring, pairs
 
 local CombatLogGetCurrentEventInfo = CombatLogGetCurrentEventInfo
 local AURA_TYPE_DEBUFF = AURA_TYPE_DEBUFF
 local AURA_TYPE_BUFF = AURA_TYPE_BUFF
 
-local UnitName, UnitAura, UnitRace, UnitClass, UnitGUID, UnitIsUnit, UnitExists, UnitIsVisible = UnitName, (C_UnitAura or UnitAura), UnitRace, UnitClass, UnitGUID, UnitIsUnit, UnitExists, UnitIsVisible
+local UnitName, UnitAura, UnitRace, UnitClass, UnitGUID, UnitIsUnit, UnitExists, UnitIsDeadOrGhost = UnitName, (C_UnitAura or UnitAura), UnitRace, UnitClass, UnitGUID, UnitIsUnit, UnitExists, UnitIsDeadOrGhost
 local UnitCastingInfo, UnitChannelInfo = UnitCastingInfo, UnitChannelInfo
 local GetSpellInfo = GetSpellInfo
 local GetTime = GetTime
@@ -20,6 +18,7 @@ local Diminishings = Gladdy.modules["Diminishings"]
 local LOCALE_PVPTRINKET, LOCALE_NATURESWIFTNESS, LOCALE_ELEMENTALMASTERY, LOCALE_PRESENCEOFMIND, LOCALE_FEIGNDEATH
 local STEALTH_EFFECT
 local PLAYER_GUID
+local IS_RELOAD_UI
 
 local EventListener = Gladdy:NewModule("EventListener", 101, {
     test = true,
@@ -42,6 +41,9 @@ function EventListener:Initialize()
     }
 
     self:RegisterMessage("JOINED_ARENA")
+
+    local _, instanceType = IsInInstance()
+    IS_RELOAD_UI = (instanceType == "arena" and GetNumTalentTabs() ~= 0 or nil)
 end
 
 function EventListener.OnEvent(self, event, ...)
@@ -55,20 +57,21 @@ function EventListener:JOINED_ARENA()
     self:RegisterEvent("UNIT_SPELLCAST_START")
     self:RegisterEvent("UNIT_SPELLCAST_CHANNEL_START")
     self:RegisterEvent("UNIT_SPELLCAST_SUCCEEDED")
-    -- in case arena has started already we check for units
-    for i=1,Gladdy.curBracket do
-        local unit = "arena"..i
-        local unitpet = "arenapet"..i
 
-        if Gladdy.buttons[unit].lastAuras then
-            wipe(Gladdy.buttons[unit].lastAuras)
+    -- in case arena has started already we check for units after reload
+    if IS_RELOAD_UI then
+        for i=1,Gladdy.curBracket do
+            local unit = "arena"..i
+            local unitpet = "arenapet"..i
+
+            Gladdy:SpotEnemy(unit, true)
+
+            if UnitExists(unitpet) then
+                Gladdy:SendMessage("PET_SPOTTED", unitpet)
+            end
         end
 
-        Gladdy:SpotEnemy(unit, true)
-
-        if UnitExists(unitpet) and UnitIsVisible(unitpet) then
-            Gladdy:SendMessage("PET_SPOTTED", unitpet)
-        end
+        IS_RELOAD_UI = nil
     end
 
     self:SetScript("OnEvent", EventListener.OnEvent)
@@ -81,7 +84,7 @@ end
 
 function Gladdy:SpotEnemy(unit, auraScan)
     local button = self.buttons[unit]
-    if not button or not unit then return end
+    if not button then return end
 
     if Gladdy.frame and Gladdy.frame.testing then
         if button.class and button.race then
@@ -90,17 +93,34 @@ function Gladdy:SpotEnemy(unit, auraScan)
         return
     end
 
-    if not (UnitExists(unit) and UnitIsVisible(unit)) then return end
+    local guid = UnitGUID(unit)
+    if not guid then return end
 
     local raceLoc, race = UnitRace(unit)
     local classLoc, class = UnitClass(unit)
+    local name = UnitName(unit)
+
+    if button.class == class and button.race == race and button.name == name then
+        return
+    end
+
+    -- Mismatch
+    if class and race and (button.class or button.name) then
+        for staleGUID, unitID in pairs(Gladdy.guids) do
+            if unitID == unit or staleGUID == guid then
+                Gladdy.guids[staleGUID] = nil
+            end
+        end
+        Gladdy:ResetUnit(unit)
+        button:SetAlpha(1)
+    end
 
     button.raceLoc = raceLoc
     button.race = race
     button.classLoc = classLoc
     button.class = class
-    button.name = UnitName(unit)
-    Gladdy.guids[UnitGUID(unit)] = unit
+    button.name = name
+    Gladdy.guids[guid] = unit
 
     if class and race then
         Gladdy:SendMessage("ENEMY_SPOTTED", unit)
@@ -108,36 +128,7 @@ function Gladdy:SpotEnemy(unit, auraScan)
 
     if auraScan and not button.spec then
         Gladdy:SendMessage("AURA_FADE", unit, "HELPFUL")
-        for n = 1, 30 do
-            local spellName, texture, count, dispelType, duration, expirationTime, unitCaster, _, _, spellID = UnitAura(unit, n, "HELPFUL")
-            if ( not spellName ) then
-                Gladdy:SendMessage("AURA_GAIN_LIMIT", unit, AURA_TYPE_BUFF, n - 1)
-                break
-            end
-
-            if Gladdy.exceptionNames[spellID] then
-                spellName = Gladdy.exceptionNames[spellID]
-            end
-
-            if Gladdy.specBuffs[spellName] and unitCaster then -- Check for auras that detect a spec
-                local unitPet = string_gsub(unit, "%d$", "pet%1")
-                if UnitIsUnit(unit, unitCaster) or UnitIsUnit(unitPet, unitCaster) then
-                    EventListener:DetectSpec(unit, Gladdy.specBuffs[spellName])
-                end
-            end
-            if Gladdy.cooldownBuffs[spellName] and unitCaster then -- Check for auras that detect used CDs (like Fear Ward)
-                for arenaUnit,v in pairs(self.buttons) do
-                    if (UnitIsUnit(arenaUnit, unitCaster)) then
-                        Cooldowns:CooldownUsed(arenaUnit, v.class, Gladdy.cooldownBuffs[spellName].spellId, Gladdy.cooldownBuffs[spellName].cd(expirationTime - GetTime()))
-                        -- /run LibStub("Gladdy").modules["Cooldowns"]:CooldownUsed("arena5", "PRIEST", 6346, 10)
-                    end
-                end
-            end
-            if Gladdy.cooldownBuffs.racials[spellName] and Gladdy.cooldownBuffs.racials[spellName] then
-                Gladdy:SendMessage("RACIAL_USED", unit, spellName, Gladdy.cooldownBuffs.racials[spellName].cd(expirationTime - GetTime()), spellName)
-            end
-            Gladdy:SendMessage("AURA_GAIN", unit, AURA_TYPE_BUFF, spellID, spellName, texture, duration, expirationTime, count, dispelType, n, unitCaster)
-        end
+        EventListener:ScanAuras(unit)
     end
 end
 
@@ -257,9 +248,7 @@ function EventListener:ARENA_OPPONENT_UPDATE(unit, updateReason)
                 button.stealthed = nil
                 button.destroyed = nil
                 Gladdy:SendMessage("ENEMY_STEALTH", unit, false)
-                if not button.class or not button.race then
-                    Gladdy:SpotEnemy(unit, true)
-                end
+                Gladdy:SpotEnemy(unit, true)
             end
             if pet then
                 Gladdy:SendMessage("PET_SPOTTED", unit)
@@ -285,7 +274,11 @@ function EventListener:ARENA_OPPONENT_UPDATE(unit, updateReason)
                 -- LEAVE
                 if button then
                     button.destroyed = true
-                    Gladdy:SendMessage("UNIT_DESTROYED", unit)
+
+                    local health = (button.healthBar and button.healthBar.hp and button.healthBar.hp.current) or 999
+                    if health > 0 then
+                        Gladdy:SendMessage("UNIT_DESTROYED", unit)
+                    end
                 end
                 if pet then
                     Gladdy:SendMessage("PET_DESTROYED", unit)
@@ -298,54 +291,60 @@ function EventListener:ARENA_OPPONENT_UPDATE(unit, updateReason)
 end
 
 Gladdy.cooldownBuffs = {
-    [GetSpellInfo(6346)] = { cd = function(expTime) -- 180s uptime == cd
-        return expTime
-    end, spellId = 6346 }, -- Fear Ward
-    [GetSpellInfo(11305)] = { cd = function(expTime) -- 15s uptime
-        return 300 - (15 - expTime)
-    end, spellId = 11305 }, -- Sprint
-    [36554] = { cd = function(expTime) -- 3s uptime
-        return 30 - (3 - expTime)
-    end, spellId = 36554 }, -- Shadowstep speed buff
-    [36563] = { cd = function(expTime) -- 10s uptime
-        return 30 - (10 - expTime)
-    end, spellId = 36554 }, -- Shadowstep dmg buff
-    [GetSpellInfo(26889)] = { cd = function(expTime) -- 3s uptime
-        return 180 - (10 - expTime)
-    end, spellId = 26889 }, -- Vanish
+    [GetSpellInfo(6346)] = { cd = function(expTime) return expTime end, spellId = 6346 }, -- Fear Ward
+    [GetSpellInfo(11305)] = { cd = function(expTime) return 300 - (15 - expTime) end, spellId = 11305 }, -- Sprint
+    [36554] = { cd = function(expTime) return 30 - (3 - expTime) end, spellId = 36554 }, -- Shadowstep speed buff
+    [36563] = { cd = function(expTime) return 30 - (10 - expTime) end, spellId = 36554 }, -- Shadowstep dmg buff
+    [GetSpellInfo(26889)] = { cd = function(expTime) return 180 - (10 - expTime) end, spellId = 26889 }, -- Vanish
     racials = {
-        [GetSpellInfo(20600)] = { cd = function(expTime) -- 20s uptime
-            return GetTime() - (20 - expTime)
-        end, spellId = 20600 }, -- Perception
+        [GetSpellInfo(20600)] = { cd = function(expTime) return GetTime() - (20 - expTime) end, spellId = 20600 }, -- Perception
     }
 }
---[[
-/run local f,sn,dt for i=1,2 do f=(i==1 and "HELPFUL"or"HARMFUL")for n=1,30 do sn,_,_,dt=UnitAura("player",n,f) if(not sn)then break end print(sn,dt,dt and dt:len())end end
---]]
+
 function EventListener:UNIT_AURA(unit, isFullUpdate, updatedAuras)
     local button = Gladdy.buttons[unit]
-    if not button then
+    if not button then return end
+    self:ScanAuras(unit)
+end
+
+function EventListener:ScanAuras(unit)
+    local button = Gladdy.buttons[unit]
+    if not button then return end
+
+    -- Coalesce rapid duplicate UNIT_AURA scans in the same frame
+    local now = GetTime()
+    if button.lastAuraScanTime == now then
         return
     end
-    if not button.auras then
-        button.auras = {}
-    else
-        wipe(button.auras)
-    end
-    if not button.lastAuras then
-        button.lastAuras = {}
-    end
+    button.lastAuraScanTime = now
+
+    button.auras = button.auras or {}
+    button.lastAuras = button.lastAuras or {}
+    button.auraPool = button.auraPool or {}
+
     if button.stealthed then
         -- STEALTH_FIX
         -- Should never happen; avoid being stuck "stealthed".
         button.stealthed = nil
     end
+
+    -- Recycle tuple tables from two scans ago back into button.auraPool
+    local auraPool = button.auraPool
+    local poolSize = #auraPool
+    for spellID, tuple in pairs(button.auras) do
+        poolSize = poolSize + 1
+        auraPool[poolSize] = tuple
+        button.auras[spellID] = nil
+    end
+
     Gladdy:Debug("INFO", "AURA_FADE", unit, AURA_TYPE_BUFF, AURA_TYPE_DEBUFF)
     Gladdy:SendMessage("AURA_FADE", unit, AURA_TYPE_BUFF)
     Gladdy:SendMessage("AURA_FADE", unit, AURA_TYPE_DEBUFF)
+
     if not Gladdy.buttons[unit].class or not Gladdy.buttons[unit].race then
         Gladdy:SpotEnemy(unit, false)
     end
+
     for i = 1, 2 do
         local filter = (i == 1 and "HELPFUL" or "HARMFUL")
         local auraType = i == 1 and AURA_TYPE_BUFF or AURA_TYPE_DEBUFF
@@ -358,7 +357,27 @@ function EventListener:UNIT_AURA(unit, isFullUpdate, updatedAuras)
             if Gladdy.exceptionNames[spellID] then
                 spellName = Gladdy.exceptionNames[spellID]
             end
-            button.auras[spellID] = { auraType, spellID, spellName, texture, duration, expirationTime, count, dispelType }
+
+            -- Pop from pool or allocate a new tuple table only if pool is empty
+            local tuple = auraPool[poolSize]
+            if tuple then
+                auraPool[poolSize] = nil
+                poolSize = poolSize - 1
+            else
+                tuple = {}
+            end
+
+            tuple[1] = auraType
+            tuple[2] = spellID
+            tuple[3] = spellName
+            tuple[4] = texture
+            tuple[5] = duration
+            tuple[6] = expirationTime
+            tuple[7] = count
+            tuple[8] = dispelType
+
+            button.auras[spellID] = tuple
+
             if not button.spec and Gladdy.specBuffs[spellName] and unitCaster then
                 local unitPet = string_gsub(unit, "%d$", "pet%1")
                 if unitCaster and (UnitIsUnit(unit, unitCaster) or UnitIsUnit(unitPet, unitCaster)) then
@@ -383,7 +402,8 @@ function EventListener:UNIT_AURA(unit, isFullUpdate, updatedAuras)
             Gladdy:SendMessage("AURA_GAIN", unit, auraType, spellID, spellName, texture, duration, expirationTime, count, dispelType, i, unitCaster)
         end
     end
-    -- check auras
+
+    -- check faded auras
     for spellID,v in pairs(button.lastAuras) do
         if not button.auras[spellID] then
             if Gladdy.db.cooldown and Cooldowns.cooldownSpellIds[v[3]] then
@@ -399,18 +419,8 @@ function EventListener:UNIT_AURA(unit, isFullUpdate, updatedAuras)
             end
         end
     end
-    wipe(button.lastAuras)
-    button.lastAuras = Gladdy:DeepCopy(button.auras)
-end
 
-function EventListener:UpdateAuras(unit)
-    local button = Gladdy.buttons[unit]
-    if not button or button.lastAuras then
-        return
-    end
-    for i=1, #button.lastAuras do
-        Gladdy.modules["Auras"]:AURA_GAIN(unit, unpack(button.lastAuras[i]))
-    end
+    button.auras, button.lastAuras = button.lastAuras, button.auras
 end
 
 function EventListener:UNIT_SPELLCAST_START(unit)
@@ -468,6 +478,7 @@ function EventListener:UNIT_SPELLCAST_SUCCEEDED(unit, spellID)
         else
             unitClass = Button.race
         end
+
         --if spellID ~= 16188 and spellID ~= 17116 and spellID ~= 16166 and spellID ~= 12043 and spellID ~= 5384 then -- Nature's Swiftness CD starts when buff fades
         if spellID ~= LOCALE_NATURESWIFTNESS and spellID ~= LOCALE_ELEMENTALMASTERY and spellID ~= LOCALE_PRESENCEOFMIND and spellID ~= LOCALE_FEIGNDEATH then
             Gladdy:Debug("INFO", "UNIT_SPELLCAST_SUCCEEDED", "- CooldownUsed", unit, "spellID:", spellID)
@@ -481,27 +492,45 @@ function EventListener:UNIT_SPELLCAST_SUCCEEDED(unit, spellID)
     end
 end
 
+-- Cached lookup class specializations
+local function specSet(...)
+    local set = {}
+    for i = 1, select("#", ...) do
+        set[select(i, ...)] = true
+    end
+    return set
+end
+
+local classSpecs = {
+    ["PALADIN"] = specSet(L["Holy"], L["Retribution"], L["Protection"]),
+    ["SHAMAN"] = specSet(L["Restoration"], L["Enhancement"], L["Elemental"]),
+    ["ROGUE"] = specSet(L["Subtlety"], L["Assassination"], L["Combat"]),
+    ["WARLOCK"] = specSet(L["Demonology"], L["Destruction"], L["Affliction"]),
+    ["PRIEST"] = specSet(L["Shadow"], L["Discipline"], L["Holy"]),
+    ["MAGE"] = specSet(L["Frost"], L["Fire"], L["Arcane"]),
+    ["DRUID"] = specSet(L["Restoration"], L["Feral"], L["Balance"]),
+    ["HUNTER"] = specSet(L["Beast Mastery"], L["Marksmanship"], L["Survival"]),
+    ["WARRIOR"] = specSet(L["Arms"], L["Protection"], L["Fury"]),
+    ["DEATHKNIGHT"] = specSet(L["Unholy"], L["Blood"], L["Frost"]),
+}
+
+local specCheck = setmetatable({}, {
+    __index = function(t, class)
+        local set = classSpecs[class]
+        local fn = set and function(spec) return set[spec] == true end
+                       or function() return false end
+        t[class] = fn
+        return fn
+    end,
+})
+
 function EventListener:DetectSpec(unit, spec)
     local button = Gladdy.buttons[unit]
-    if (not button or not spec or button.spec) then
+    if (not button or not spec or button.spec or (button.class and not specCheck[button.class](spec))) then
         return
     end
-    if button.class == "PALADIN" and not Gladdy:contains(spec, {L["Holy"], L["Retribution"], L["Protection"]})
-            or button.class == "SHAMAN" and not Gladdy:contains(spec, {L["Restoration"], L["Enhancement"], L["Elemental"]})
-            or button.class == "ROGUE" and not Gladdy:contains(spec, {L["Subtlety"], L["Assassination"], L["Combat"]})
-            or button.class == "WARLOCK" and not Gladdy:contains(spec, {L["Demonology"], L["Destruction"], L["Affliction"]})
-            or button.class == "PRIEST" and not Gladdy:contains(spec, {L["Shadow"], L["Discipline"], L["Holy"]})
-            or button.class == "MAGE" and not Gladdy:contains(spec, {L["Frost"], L["Fire"], L["Arcane"]})
-            or button.class == "DRUID" and not Gladdy:contains(spec, {L["Restoration"], L["Feral"], L["Balance"]})
-            or button.class == "HUNTER" and not Gladdy:contains(spec, {L["Beast Mastery"], L["Marksmanship"], L["Survival"]})
-            or button.class == "WARRIOR" and not Gladdy:contains(spec, {L["Arms"], L["Protection"], L["Fury"]})
-            or button.class == "DEATHKNIGHT" and not Gladdy:contains(spec, {L["Unholy"], L["Blood"], L["Frost"]}) then
-        return
-    end
-    if not button.spec then
-        button.spec = spec
-        Gladdy:SendMessage("UNIT_SPEC", unit, spec)
-    end
+    button.spec = spec
+    Gladdy:SendMessage("UNIT_SPEC", unit, spec)
 end
 
 function EventListener:ProcessDeath(unit)
