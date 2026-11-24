@@ -230,7 +230,11 @@ function Cooldowns:IconsSetPoint(button)
 		tinsert(orderedIcons, icon)
 	end
 	tbl_sort(orderedIcons, function(a, b)
-		return Gladdy.db.cooldownCooldownsOrder[button.class][tostring(a.spellId)] < Gladdy.db.cooldownCooldownsOrder[button.class][tostring(b.spellId)]
+		local order = Gladdy.db.cooldownCooldownsOrder
+		local classOrder = order and order[button.class]
+		local orderA = classOrder and classOrder[tostring(a.spellId)] or 999
+		local orderB = classOrder and classOrder[tostring(b.spellId)] or 999
+		return orderA < orderB
 	end)
 
 	for i,icon in ipairs(orderedIcons) do
@@ -349,8 +353,10 @@ function Cooldowns:ClearIcon(button, index, spellId, icon)
 	end
 	icon:Show()
 	LCG.PixelGlow_Stop(icon.glow)
+	icon.glowActive = nil
 	if icon.timer then
 		icon.timer:Cancel()
+		icon.timer = nil
 	end
 	icon:ClearAllPoints()
 	icon:SetParent(nil)
@@ -384,12 +390,17 @@ function Cooldowns:UpdateTestCooldowns(unit)
 		tinsert(orderedIcons, icon)
 	end
 	tbl_sort(orderedIcons, function(a, b)
-		return Gladdy.db.cooldownCooldownsOrder[button.class][tostring(a.spellId)] < Gladdy.db.cooldownCooldownsOrder[button.class][tostring(b.spellId)]
+		local order = Gladdy.db.cooldownCooldownsOrder
+		local classOrder = order and order[button.class]
+		local orderA = classOrder and classOrder[tostring(a.spellId)] or 999
+		local orderB = classOrder and classOrder[tostring(b.spellId)] or 999
+		return orderA < orderB
 	end)
 
 	for _,icon in ipairs(orderedIcons) do
 		if icon.timer then
 			icon.timer:Cancel()
+			icon.timer = nil
 		end
 		self:CooldownUsed(unit, button.class, icon.spellId)
 	end
@@ -418,10 +429,13 @@ function Cooldowns:UNIT_DESTROYED(unit)
 end
 
 function Cooldowns:AURA_GAIN(_, auraType, spellID, spellName, _, duration, _, _, _, _, unitCaster, test)
-	local arenaUnit = test and unitCaster or Gladdy:GetArenaUnit(unitCaster, true)
-	if not Gladdy.db.cooldownIconGlow or not arenaUnit or not Gladdy.buttons[arenaUnit] or auraType ~= AURA_TYPE_BUFF or spellID == 26889 then
-		return
-	end
+	if not Gladdy.db.cooldownIconGlow or auraType ~= AURA_TYPE_BUFF or spellID == 26889 then
+        return
+    end
+    local arenaUnit = test and unitCaster or Gladdy:GetArenaUnit(unitCaster, true)
+    if not arenaUnit or not Gladdy.buttons[arenaUnit] then
+        return
+    end
 	local cooldownFrame = Gladdy.buttons[arenaUnit].spellCooldownFrame
 
 	local spellId = Cooldowns.cooldownSpellIds[spellName] -- don't use spellId from combatlog, in case of different spellrank
@@ -430,15 +444,16 @@ function Cooldowns:AURA_GAIN(_, auraType, spellID, spellName, _, duration, _, _,
 	end
 
 	for _,icon in pairs(cooldownFrame.icons) do
-		if (icon.spellId == spellId) then
+		if (icon.spellId == spellId and not icon.glowActive) then
 			Gladdy:Debug("INFO", "Cooldowns:AURA_GAIN", "PixelGlow_Start", spellID)
 			LCG.PixelGlow_Start(icon.glow, Gladdy:ColorAsArray(Gladdy.db.cooldownIconGlowColor), 12, 0.15, nil, 2)
+			icon.glowActive = true
 			if icon.timer then
 				icon.timer:Cancel()
 			end
 			icon.timer = C_Timer.NewTimer(duration, function()
 				LCG.PixelGlow_Stop(icon.glow)
-				icon.timer:Cancel()
+				icon.timer = nil
 			end)
 		end
 	end
@@ -454,8 +469,10 @@ function Cooldowns:AURA_FADE(unit, spellID)
 			Gladdy:Debug("INFO", "Cooldowns:AURA_FADE", "LCG.ButtonGlow_Stop")
 			if icon.timer then
 				icon.timer:Cancel()
+				icon.timer = nil
 			end
 			LCG.PixelGlow_Stop(icon.glow)
+			icon.glowActive = nil
 		end
 	end
 end
@@ -468,7 +485,11 @@ function Cooldowns:CooldownStart(button, spellId, duration, start)
 	if not duration or duration == nil or type(duration) ~= "number" then
 		return
 	end
-	local cooldown = Gladdy:GetCooldownList()[button.class][spellId]
+	local cooldownList = button.class and Gladdy:GetCooldownList()[button.class]
+	local cooldown = cooldownList and cooldownList[spellId]
+	if not cooldown then
+		return
+	end
 	if type(cooldown) == "table" then
 		if (button.spec ~= nil and cooldown[button.spec] ~= nil) then
 			cooldown = cooldown[button.spec]
@@ -527,8 +548,10 @@ local function resetIcon(icon)
 	icon:SetScript("OnUpdate", nil)
 	if icon.timer then
 		icon.timer:Cancel()
+		icon.timer = nil
 	end
 	LCG.PixelGlow_Stop(icon.glow)
+	icon.glowActive = nil
 end
 
 function Cooldowns:CooldownReady(button, spellId, frame)
@@ -549,65 +572,68 @@ function Cooldowns:CooldownUsed(unit, unitClass, spellId, expirationTimeInSecond
 		return
 	end
 
-	local cooldown = Gladdy:GetCooldownList()[unitClass][spellId]
-	if (cooldown) then
-		local cd = cooldown
-		if (type(cooldown) == "table") then
-			-- return if the spec doesn't have a cooldown for this spell
-			if (button.spec ~= nil and cooldown.notSpec ~= nil and button.spec == cooldown.notSpec) then
-				return
+	local cooldownList = unitClass and Gladdy:GetCooldownList()[unitClass]
+	local cooldown = cooldownList and cooldownList[spellId]
+	if not cooldown then
+		return
+	end
+
+	local cd = cooldown
+	if (type(cooldown) == "table") then
+		-- return if the spec doesn't have a cooldown for this spell
+		if (button.spec ~= nil and cooldown.notSpec ~= nil and button.spec == cooldown.notSpec) then
+			return
+		end
+
+		-- check if we need to reset other cooldowns because of this spell
+		if (cooldown.resetCD ~= nil) then
+			for spellID,_ in pairs(cooldown.resetCD) do
+				self:CooldownReady(button, spellID, false)
 			end
+		end
 
-			-- check if we need to reset other cooldowns because of this spell
-			if (cooldown.resetCD ~= nil) then
-				for spellID,_ in pairs(cooldown.resetCD) do
-					self:CooldownReady(button, spellID, false)
-				end
-			end
+		-- check if there is a special cooldown for the units spec
+		if (button.spec ~= nil and cooldown[button.spec] ~= nil) then
+			cd = cooldown[button.spec]
+		else
+			cd = cooldown.cd
+		end
 
-			-- check if there is a special cooldown for the units spec
-			if (button.spec ~= nil and cooldown[button.spec] ~= nil) then
-				cd = cooldown[button.spec]
-			else
-				cd = cooldown.cd
-			end
+		-- check if there is a shared cooldown with an other spell
+		if (cooldown.sharedCD ~= nil) then
+			local sharedCD = cooldown.sharedCD.cd and cooldown.sharedCD.cd or cd
 
-			-- check if there is a shared cooldown with an other spell
-			if (cooldown.sharedCD ~= nil) then
-				local sharedCD = cooldown.sharedCD.cd and cooldown.sharedCD.cd or cd
-
-				for spellID,_ in pairs(cooldown.sharedCD) do
-					if (spellID ~= "cd") then
-						local skip = false
-						for _,icon in pairs(button.spellCooldownFrame.icons) do
-							if (icon.spellId == spellID and icon.active and icon.timeLeft > sharedCD) then
-								skip = true
-								break
-							end
+			for spellID,_ in pairs(cooldown.sharedCD) do
+				if (spellID ~= "cd") then
+					local skip = false
+					for _,icon in pairs(button.spellCooldownFrame.icons) do
+						if (icon.spellId == spellID and icon.active and icon.timeLeft > sharedCD) then
+							skip = true
+							break
 						end
-						if not skip then
-							self:CooldownStart(button, spellID, sharedCD)
-						end
+					end
+					if not skip then
+						self:CooldownStart(button, spellID, sharedCD)
 					end
 				end
 			end
 		end
-
-		if (Gladdy.db.cooldown) then
-			-- start cooldown
-			self:CooldownStart(button, spellId, cd, expirationTimeInSeconds and (GetTime() + expirationTimeInSeconds - cd) or nil)
-		end
-
-		--[[ announcement
-		if (self.db.cooldownAnnounce or self.db.cooldownAnnounceList[spellId] or self.db.cooldownAnnounceList[unitClass]) then
-		   self:SendAnnouncement(string.format(L["COOLDOWN USED: %s (%s) used %s - %s sec. cooldown"], UnitName(unit), UnitClass(unit), spellName, cd), RAID_CLASS_COLORS[UnitClass(unit)], self.db.cooldownAnnounceList[spellId] and self.db.cooldownAnnounceList[spellId] or self.db.announceType)
-		end]]
-
-		--[[ sound file
-		if (db.cooldownSoundList[spellId] ~= nil and db.cooldownSoundList[spellId] ~= "disabled") then
-		   PlaySoundFile(LSM:Fetch(LSM.MediaType.SOUND, db.cooldownSoundList[spellId]))
-		end  ]]
 	end
+
+	if (Gladdy.db.cooldown) then
+		-- start cooldown
+		self:CooldownStart(button, spellId, cd, expirationTimeInSeconds and (GetTime() + expirationTimeInSeconds - cd) or nil)
+	end
+
+	--[[ announcement
+	if (self.db.cooldownAnnounce or self.db.cooldownAnnounceList[spellId] or self.db.cooldownAnnounceList[unitClass]) then
+		self:SendAnnouncement(string.format(L["COOLDOWN USED: %s (%s) used %s - %s sec. cooldown"], UnitName(unit), UnitClass(unit), spellName, cd), RAID_CLASS_COLORS[UnitClass(unit)], self.db.cooldownAnnounceList[spellId] and self.db.cooldownAnnounceList[spellId] or self.db.announceType)
+	end]]
+
+	--[[ sound file
+	if (db.cooldownSoundList[spellId] ~= nil and db.cooldownSoundList[spellId] ~= "disabled") then
+		PlaySoundFile(LSM:Fetch(LSM.MediaType.SOUND, db.cooldownSoundList[spellId]))
+	end  ]]
 end
 
 ---------------------

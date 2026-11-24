@@ -13,9 +13,7 @@ local CreateFrame = CreateFrame
 local DEFAULT_CHAT_FRAME = DEFAULT_CHAT_FRAME
 local IsAddOnLoaded = IsAddOnLoaded
 local GetBattlefieldStatus = GetBattlefieldStatus
-local IsActiveBattlefieldArena = IsActiveBattlefieldArena
 local IsInInstance = IsInInstance
-local GetNumArenaOpponents = GetNumArenaOpponents
 local RELEASE_TYPES = { alpha = "Alpha", beta = "Beta", release = "Release"}
 local PREFIX = "Gladdy v"
 local VERSION_REGEX = PREFIX .. "(%d+%.%d+)%-(%a)"
@@ -31,7 +29,7 @@ local MAJOR, MINOR = "Gladdy", 11
 local Gladdy = LibStub:NewLibrary(MAJOR, MINOR)
 local L
 Gladdy.version_major_num = 2
-Gladdy.version_minor_num = 0.55
+Gladdy.version_minor_num = 0.56
 Gladdy.version_num = Gladdy.version_major_num + Gladdy.version_minor_num
 Gladdy.version_releaseType = RELEASE_TYPES.release
 Gladdy.version = PREFIX .. string.format("%.2f", Gladdy.version_num) .. "-" .. Gladdy.version_releaseType
@@ -304,7 +302,6 @@ function Gladdy:OnInitialize()
 	self.buttons = {}
 	self.guids = {}
 	self.curBracket = nil
-	self.curUnit = 1
 
 	self:SetupOptions()
 
@@ -340,7 +337,6 @@ function Gladdy:OnProfileChanged()
 end
 
 function Gladdy:OnEnable()
-	self:RegisterEvent("UPDATE_BATTLEFIELD_STATUS")
 	self:RegisterEvent("PLAYER_ENTERING_WORLD")
 	self:RegisterEvent("PLAYER_REGEN_ENABLED")
 
@@ -425,21 +421,29 @@ function Gladdy:PLAYER_ENTERING_WORLD()
 		LibStub("AceConfigDialog-3.0"):Open("Gladdy", nil, LibStub("AceConfigDialog-3.0"):SelectGroup("Gladdy", "XiconProfiles"))
 		self.showConfig = nil
 	end
-	if ((self.frame and self.frame:IsShown()) or self.curBracket == 0) then
+
+	if (self.frame and self.frame:IsShown()) or self.curBracket == 0 then
 		self:Reset()
 		self:HideFrame()
 	end
-end
 
-function Gladdy:UPDATE_BATTLEFIELD_STATUS(_, index)
-	local status, mapName, instanceID, levelRangeMin, levelRangeMax, teamSize, isRankedArena, suspendedQueue, bool, queueType = GetBattlefieldStatus(index)
-	local instanceType = select(2, IsInInstance())
-	Gladdy:Debug("INFO", "UPDATE_BATTLEFIELD_STATUS", instanceType, status, teamSize)
-	if ((instanceType == "arena" or GetNumArenaOpponents() > 0) and status == "active") then
-		self.curBracket = teamSize
+	local _, instanceType = IsInInstance()
+	if instanceType == "arena" then
+		for i = 1, MAX_BATTLEFIELD_QUEUES do
+			local status, mapName, instanceID, levelRangeMin, levelRangeMax, teamSize, isRankedArena, suspendedQueue, bool, queueType = GetBattlefieldStatus(i)
 
-		if ( teamSize > 0 ) then
-			self:JoinedArena()
+			-- Prevent loading in spectator (3.3.5a)?
+			-- if levelRangeMin == 0 then return end
+
+			Gladdy:Debug("INFO", "PLAYER_ENTERING_WORLD", instanceType, status, levelRangeMin, levelRangeMax, teamSize)
+
+			if status == "active" then
+				self.curBracket = teamSize
+				if teamSize > 0 then
+					self:JoinedArena()
+					break
+				end
+			end
 		end
 	end
 end
@@ -476,7 +480,6 @@ function Gladdy:Reset()
 	end
 	self.guids = {}
 	self.curBracket = nil
-	self.curUnit = 1
 
 	for _, module in self:IterModules() do
 		self:Call(module, "Reset")
@@ -497,7 +500,9 @@ function Gladdy:ResetUnit(unit)
 	end
 
 	button.isDead = nil
+	button.destroyed = nil
 	button.isDeadPending = nil
+	button.lastAuraScanTime = nil
 
 	button:SetAlpha(0)
 	self:ResetButton(unit)
@@ -537,22 +542,24 @@ function Gladdy:JoinedArena()
 	end
 
 	for i = 1, self.curBracket do
-		if (not self.buttons["arena" .. i]) then
+		local unit = "arena" .. i
+		local button = self.buttons[unit]
+		if (not button) then
 			self:CreateButton(i)
+			button = self.buttons[unit]
 		end
+		button:SetAlpha(1)
 	end
 
 	if InCombatLockdown() then
-		--Gladdy:Print("Gladdy frames show as soon as you leave combat")
+		Gladdy:Print("Gladdy frames show as soon as you leave combat")
 		self.showFrame = true
 	else
 		self:UpdateFrame()
 		self.frame:Show()
 		self:SendMessage("JOINED_ARENA")
 	end
-	for i=1, self.curBracket do
-		self.buttons["arena" .. i]:SetAlpha(1)
-	end
+
 	if Gladdy.db.hideBlizzard == "arena" or Gladdy.db.hideBlizzard == "always" then
 		Gladdy:BlizzArenaSetAlpha(0)
 	end

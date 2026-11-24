@@ -184,36 +184,6 @@ function Gladdy:GetArenaUnit(unitCaster, unify)
     end
 end
 
-function Gladdy:ShallowCopy(table)
-    local copy
-    if type(table) == 'table' then
-        copy = {}
-        for k,v in pairs(table) do
-            copy[k] = v
-        end
-    else -- number, string, boolean, etc
-        copy = table
-    end
-    return copy
-end
-
-function Gladdy:DeepCopy(table)
-    local copy
-    if type(table) == 'table' then
-        copy = {}
-        for k,v in pairs(table) do
-            if type(v) == 'table' then
-                copy[k] = self:DeepCopy(v)
-            else -- number, string, boolean, etc
-                copy[k] = v
-            end
-        end
-    else -- number, string, boolean, etc
-        copy = table
-    end
-    return copy
-end
-
 function Gladdy:AddEntriesToTable(table, entries)
     for k,v in pairs(entries) do
         if not table[k] then
@@ -238,11 +208,16 @@ local function toHex(color)
     return str_format("%.2x%.2x%.2x", floor(color.r * 255), floor(color.g * 255), floor(color.b * 255))
 end
 function Gladdy:SetTextColor(text, color)
-    return "|cff" .. toHex(color) .. text or "" .. "|r"
+    return "|cff" .. toHex(color) .. (text or "") .. "|r"
 end
 
+local colorArray = {}
 function Gladdy:ColorAsArray(color)
-    return {color.r, color.g, color.b, color.a}
+    colorArray[1] = color.r or 1
+    colorArray[2] = color.g or 1
+    colorArray[3] = color.b or 1
+    colorArray[4] = color.a or 1
+    return colorArray
 end
 
 function Gladdy:Dump(table, space)

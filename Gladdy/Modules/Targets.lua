@@ -3,6 +3,7 @@ local select = select
 local CreateFrame, SetPortraitTexture = CreateFrame, SetPortraitTexture
 local UnitHealthMax, UnitHealth, UnitName, UnitClass, UnitGUID, UnitIsConnected = UnitHealthMax, UnitHealth, UnitName, UnitClass, UnitGUID, UnitIsConnected
 local UnitIsPlayer, UnitIsDead, UnitIsGhost, UnitExists = UnitIsPlayer, UnitIsDead, UnitIsGhost, UnitExists
+local GetTime = GetTime
 
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
@@ -126,6 +127,14 @@ end
 Targets.ENEMY_STEALTH = Targets.ENEMY_SPOTTED
 
 function Targets:OnEvent(event)
+    if event ~= "UNIT_TARGET" then
+        local now = GetTime()
+        if self.lastHealthUpdate == now then
+            return
+        end
+        self.lastHealthUpdate = now
+    end
+
     for i=1, Gladdy.curBracket do
         local unit = self.targetUnits[i]
         local button = self.frames[unit]
@@ -492,18 +501,11 @@ function Targets:SetHealthStatusBarColor(unit)
 end
 
 function Targets:SetHealthText(healthBar, health, healthMax)
-    local healthText = ""
-    if healthMax ~= 0 then
-        local healthPercentage = floor(health * 100 / healthMax)
-
-        if (Gladdy.db.targetHealthPercentage) then
-            healthText = ("%d%%"):format(healthPercentage)
-        end
+    if healthMax ~= 0 and Gladdy.db.targetHealthPercentage then
+        healthBar.healthText:SetFormattedText("%d%%", floor(health * 100 / healthMax))
     else
-        healthText = ""
+        healthBar.healthText:SetText("")
     end
-
-    healthBar.healthText:SetText(healthText)
 end
 
 function Targets:SetText(unit)
